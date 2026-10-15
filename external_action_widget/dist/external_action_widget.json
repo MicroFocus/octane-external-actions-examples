@@ -1,0 +1,26 @@
+{
+  "name": "external-action-widget",
+  "title": "External widget action",
+  "entity_type": [
+    "feature"
+  ],
+  "views": [
+    "list"
+  ],
+  "icon": "details",
+  "url": "{bundle_url}/external_action_widget/index.html?shared_space={shared_space}&workspace={workspace}&octane_url={octane_url}&panel_id={panel_id}&config={config}",
+  "mode": {
+    "name": "widget",
+    "modules": [
+      "dashboard"
+    ],
+    "description": "External Widget available with the following functionalities: filtering, drilldown, coloring.",
+    "configuration_pages": [
+      {
+        "title": "Data",
+        "url": "{bundle_url}/external_action_widget/configuration_pages/data_page/data_page.html?shared_space={shared_space}&workspace={workspace}&octane_url={octane_url}&panel_id={panel_id}&config={config}"
+      }
+    ]
+  },
+  "single_entity": true
+}

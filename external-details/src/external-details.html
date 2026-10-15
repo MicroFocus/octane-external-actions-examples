@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>External Details Demo</title>
+		<link rel="stylesheet" type="text/css" href="/ui/external-actions/style/alm-octane-style.css" />
+	</head>
+	<body>
+		<div class="absolute-stretch overflow--auto padding--15px">
+			<div><a href="/ui/external-actions/style/alm-octane-style-demo.html" target="_blank" class="margin-b--10px">Octane Styles Demo Page</a></div>
+			<div class="text--xxxl2 text--bold">Parameters</div>
+			<ul class="parameter-container"></ul>
+			<div class="divider-line"></div>
+
+			<div>
+				<div>has opener: <span id="hasOpenerValue"></span></div>
+				<div>has parent: <span id="hasParentValue"></span></div>
+			</div>
+
+			<div class="divider-line"></div>
+
+			<form onsubmit="return false;">
+				<fieldset>
+					<p><button onclick="tryLoadOctaneData()">Fetch data</button></p>
+					<div class="form-row">
+						<div>Can fetch data from octane: <span id="canFetchDataValue"></span></div>
+					</div>
+				</fieldset>
+			</form>
+
+			<div id="messageOctaneButtons" style="display: none;">
+				<div class="divider-line"></div>
+				<div id="refreshOctaneEntityBlock">
+					<form style="max-width: 400px;" onsubmit="return false;">
+						<fieldset>
+							<div class="form-row">
+								<div class="form-field">
+									<label>
+										<span>Entity type:</span>
+										<input type="text" id="entity_type" name="entity_type" value="work_item" class="flex--1" />
+									</label>
+								</div>
+								<div class="form-field">
+									<label>
+										<span>Entity ID:</span>
+										<input type="text" id="entity_id" name="entity_id" class="flex--1" />
+									</label>
+								</div>
+							</div>
+							<div class="margin-t--20px">
+								<p><button onclick="refreshOctaneEntity()">refresh entity</button></p>
+								<p><button onclick="refreshOctaneList()">refresh list</button></p>
+								<p><button onclick="displayOctaneEntity()">display entity</button></p>
+								<p><button onclick="selectOctaneEntity()">select entity</button></p>
+								<p><button onclick="notifyOfNewOctaneEntity()">notify of new entity</button></p>
+								<p><button onclick="updateSettings('application')">Update application settings</button></p>
+								<p><button onclick="readSettings('application')">Read application settings</button></p>
+								<p><button onclick="updateSettings('module')">Update module settings</button></p>
+								<p><button onclick="readSettings('module')">Read module settings</button></p>
+							</div>
+						</fieldset>
+					</form>
+				</div>
+
+				<div id="setOctaneDialogTitleBlock" style="display: none;">
+					<div class="divider-line"></div>
+					<form onsubmit="return false;">
+						<fieldset>
+							<div class="form-row"> <span>Dialog ID: </span><span id="dialogId"></span> </div>
+							<div class="form-row">
+								<div class="form-field">
+									<label>
+										<input type="text" id="dialog_title" name="dialog_title" value="Octane External Action Dialog" class="width--250px" />
+									</label>
+								</div>
+							</div>
+							<div class="form-row"> <button onclick="setOctaneDialogTitle()">Set dialog title</button><br /> </div>
+						</fieldset>
+					</form>
+				</div>
+
+				<div id="closeOctaneDialogBlock" style="display: none;">
+					<div class="divider-line"></div>
+					<form onsubmit="return false;">
+						<fieldset>
+							<div class="form-row">
+								<label>
+									<input type="checkbox" id="refresh_results" name="refresh_results" />
+									<span>Refresh grid on close</span>
+								</label>
+							</div>
+							<div class="form-row"> <button onclick="closeOctaneDialog()">Close Dialog</button><br /> </div>
+						</fieldset>
+					</form>
+				</div>
+			</div>
+		</div>
+		<script src="external-details.js"></script>
+	</body>
+</html>

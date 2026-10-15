@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Data</title>
+    <link rel="stylesheet" href="data_page.css" />
+</head>
+<body>
+
+<div class="select-row">
+    <label for="item-type">Item type:</label>
+    <select id="item-type" disabled>
+        <option value="backlog_items">Backlog items</option>
+    </select>
+</div>
+
+<div class="select-row">
+    <label for="entity">Filter by type:</label>
+    <select id="entity">
+        <option value="story">User Story</option>
+        <option value="defect">Defect</option>
+    </select>
+</div>
+
+<div class="action-row">
+    <button id="add-filter-btn">Configure Filter</button>
+</div>
+
+<script src="data_page.js" defer></script>
+</body>
+</html>

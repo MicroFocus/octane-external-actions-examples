@@ -61,7 +61,7 @@ async function fetchParams() {
 				>
 					<span class="grid__entity-initials-label__text padding-t--5px">${initial}</span>
 				</div>
-					<a href onclick="navigateToEntity(${work_item.id})">${work_item.id}</a>
+					<a href onclick="navigateToEntity(${work_item.id}); return false;">${work_item.id}</a>
 					<span class="ellipsis margin-r--10px margin-l--10px">${work_item.name}</span>	
 				</div>`
         });

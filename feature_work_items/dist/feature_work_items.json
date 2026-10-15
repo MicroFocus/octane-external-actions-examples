@@ -8,7 +8,7 @@
       "views": [
         "list"
       ],
-      "icon": "f-list",
+      "icon": "details",
       "url": "{bundle_url}/feature_work_items/work_items.html?shared_space={shared_space}&workspace={workspace}&octane_url={octane_url}#entity_ids={entity_ids}",
       "mode": {
         "name": "side_panel",
