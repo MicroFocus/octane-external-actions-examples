@@ -1,0 +1,13 @@
+{
+  "name": "external-panel-template",
+  "title": "Panel Template",
+  "entity_type": ["feature"],
+  "views": ["list"],
+  "icon": "details",
+  "url": "{bundle_url}/external_panel_template/index.html?panel_id={panel_id}&shared_space={shared_space}&workspace={workspace}&octane_url={octane_url}#entity_ids={entity_ids}",
+  "mode": {
+    "name": "side_panel",
+    "modules": ["backlog", "team_backlog"]
+  },
+  "single_entity": false
+}

@@ -16,20 +16,37 @@ For a working plugin that exercises all the plugin APIs, see [external-details](
 
 ## Structure
 | Folder | Content |
+|---|---|
 | `src/` | The template source files |
-| `dist/` | `external_panel_template.zip` (the bundle) |
+| `dist/` | [external_panel_template.zip](dist/external_panel_template.zip) (the installable bundle) and `external_panel_template.json` (the action definition) |
 
-There is no action definition (JSON) for the template. Start from the JSON of another example, such as [external_panel_wsjf](../external_panel_wsjf/dist/external_panel_wsjf.json), and change `name`, `title`, `entity_type`, `modules`, and `url`.
+The included action definition displays a blank **Panel Template** sidebar for features in the Backlog and Team backlog. Customize `dist/external_panel_template.json` to change its `name`, `title`, `entity_type`, `modules`, and `url`.
 
 ## Using it
-1. Copy `src/` and add your logic to `index.js` and `index.css`.
-2. Create a zip with a top-level folder that matches the folder name used in your JSON `url` (`{bundle_url}/<folder>/index.html`).
-3. In the product, go to **Settings** > **Management** > **External action editor**, upload the bundle, and add your JSON definition.
+1. In the product, go to **Settings** > **Management** > **External action editor**.
+2. Click **Upload Bundle**, choose **Upload New Action**, and select `dist/external_panel_template.zip`.
+3. Save and enable **Panel Template** under **Manage sidebar tabs**.
+
+To develop your own plugin, copy `src/`, add your logic to `index.js` and `index.css`, and customize the action definition.
+
+## Rebuild the bundle
+
+Run from this example's directory. The ZIP contains a root-level `action-configuration.json` and the source files under `external_panel_template/`, matching the manifest URL.
+
+```sh
+build_dir=$(mktemp -d)
+mkdir "$build_dir/external_panel_template"
+cp src/* "$build_dir/external_panel_template/"
+cp dist/external_panel_template.json "$build_dir/action-configuration.json"
+(cd "$build_dir" && zip -r "$build_dir/external_panel_template.zip" action-configuration.json external_panel_template)
+mv "$build_dir/external_panel_template.zip" dist/external_panel_template.zip
+rm -r "$build_dir"
+```
 
 See [Sidebar plugins](https://admhelp.microfocus.com/valueedge/en/latest/Online/Content/AdminGuide/external-actions-sidebars.htm) in the help center for the full reference.
 
 ## Result after deployment
-The template has no JSON of its own. The screenshots use a sidebar plugin named **Panel Template** that loads the template for features in the Backlog and Team backlog. Because `index.js` and `index.css` are empty, the panel is blank.
+The screenshots show **Panel Template** for features in the Backlog and Team backlog. Because `index.js` and `index.css` are empty, the panel is blank.
 
 ### 1. Manage sidebar tabs
 Turn on the new tab.
