@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="referrer" content="no-referrer"/>
+  <title>Workflow</title>
+  <link rel="stylesheet" href="/ui/external-actions/style/alm-octane-style.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="core-sdp-sidebar">
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="epi-live" class="epi-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Skeleton loading — mirrors the workflow diagram shape:
+         meta-phase rail (dots + labels) on the LEFT, workflow chips on the RIGHT -->
+    <div id="loading-container" class="workflow-skeleton">
+      <div class="ws-flex">
+        <div class="ws-rail">
+          <div class="skeleton ws-rail-line"></div>
+          <div class="ws-rail-row" style="top:12px">
+            <span class="skeleton ws-dot"></span>
+            <span class="skeleton ws-rail-label wide"></span>
+          </div>
+          <div class="ws-rail-row" style="top:68px">
+            <span class="skeleton ws-dot"></span>
+            <span class="skeleton ws-rail-label"></span>
+          </div>
+          <div class="ws-rail-row" style="top:124px">
+            <span class="skeleton ws-dot ws-dot-current"></span>
+            <span class="skeleton ws-rail-label mid"></span>
+          </div>
+          <div class="ws-rail-row" style="top:180px">
+            <span class="skeleton ws-dot"></span>
+            <span class="skeleton ws-rail-label"></span>
+          </div>
+          <div class="ws-rail-row" style="top:236px">
+            <span class="skeleton ws-dot"></span>
+            <span class="skeleton ws-rail-label short"></span>
+          </div>
+        </div>
+        <div class="ws-chips">
+          <div class="ws-row">
+            <div class="skeleton ws-pill"></div>
+            <div class="skeleton ws-pill"></div>
+          </div>
+          <div class="ws-row">
+            <div class="skeleton ws-pill"></div>
+          </div>
+          <div class="ws-row">
+            <div class="skeleton ws-pill ws-pill-current"></div>
+          </div>
+          <div class="ws-row">
+            <div class="skeleton ws-pill"></div>
+          </div>
+          <div class="ws-row">
+            <div class="skeleton ws-pill"></div>
+            <div class="skeleton ws-pill"></div>
+            <div class="skeleton ws-pill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content injected by JS -->
+    <div id="main-content" style="display:none;">
+      <div id="content"></div>
+    </div>
+
+  </div>
+  <script src="plugin.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "defect_age_panel",
+  "title": "Defect SLA & Age Tracker",
+  "entity_type": [
+    "defect"
+  ],
+  "views": [
+    "list",
+    "details"
+  ],
+  "mode": {
+    "name": "side_panel",
+    "modules": [
+      "defects",
+      "quality",
+      "backlog",
+      "team_backlog"
+    ]
+  },
+  "icon": "calendar",
+  "url": "{bundle_url}/index.html?shared_space={shared_space}&workspace={workspace}&entity_ids={entity_ids}&octane_url={octane_url}&xsrf_token={xsrf_token}",
+  "single_entity": false,
+  "events": false
+}

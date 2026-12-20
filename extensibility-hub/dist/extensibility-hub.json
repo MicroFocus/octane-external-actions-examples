@@ -1,0 +1,10 @@
+{
+  "name": "extensibility-hub",
+  "title": "Extensibility Hub",
+  "entity_type": ["api_access"],
+  "views": ["list"],
+  "icon": "manage",
+  "events": false,
+  "dialog": "large",
+  "url": "{bundle_url}/index.html?octane_url={octane_url}&shared_space={shared_space}&workspace={workspace}&xsrf_token={xsrf_token}&user_login={user_login}"
+}

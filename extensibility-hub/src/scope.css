@@ -1,0 +1,38 @@
+﻿/* scope.css - styles for the shared "Workspaces (include)" selector (scope.js).
+ * Loaded by the Gallery, Public and Manager pages. Kit tokens only (sdp-theme.css). */
+.scp { margin: 12px 0 0; }
+.scp-fieldset { border: 1px solid var(--hub-border, rgba(0,0,0,.15)); border-radius: var(--hub-r-md, 6px); margin: 0; padding: 8px 12px 10px; min-width: 0; }
+.scp-legend { padding: 0 6px; font-size: var(--hub-fs, 13px); font-weight: 500; color: var(--hub-label, #5f6163); }
+.scp-radio { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: var(--hub-fs, 13px); color: var(--hub-text, #1e1e1e); cursor: pointer; }
+.scp-radio input { margin: 0; }
+.scp-picker { margin: 6px 0 0 24px; }
+.scp-search { width: 100%; box-sizing: border-box; height: var(--hub-h, 32px); padding: 0 8px; border: 1px solid var(--hub-border-input, #cacbcc); border-radius: var(--hub-r-sm, 4px); font: inherit; color: var(--hub-text, #1e1e1e); background: var(--hub-surface, #fff); }
+.scp-search:focus-visible, .scp-radio input:focus-visible, .scp-item input:focus-visible { outline: none; box-shadow: var(--hub-focus); }
+.scp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 180px; overflow-y: auto; border: 1px solid var(--hub-border, rgba(0,0,0,.15)); border-radius: var(--hub-r-sm, 4px); background: var(--hub-surface, #fff); }
+.scp-item { margin: 0; padding: 0; }
+.scp-item label { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: var(--hub-fs, 13px); cursor: pointer; }
+.scp-item label:hover { background: var(--hub-hover, rgba(0,0,0,.05)); }
+.scp-item .scp-id { color: var(--hub-label, #5f6163); font-size: var(--hub-fs-sm, 12px); margin-left: auto; }
+.scp-summary, .scp-hint { margin: 6px 0 0; font-size: var(--hub-fs-sm, 12px); color: var(--hub-label, #5f6163); }
+.scp-summary.scp-bad { color: var(--hub-error-strong, #b50600); }
+.scp-status { margin-top: 8px; }
+.scp-chip { display: block; margin-top: 2px; }
+
+/* Roomy confirm dialog (kit "large" 720px): fills the frame, two columns (facts left, workspace picker right). */
+.modal-box.modal-box-sm:has(#scope-box) { width: min(720px, 98vw); max-width: 720px; max-height: 98vh; }
+.modal-box:has(#scope-box) .modal-header { min-height: 40px; }
+.modal-box:has(#scope-box) .modal-footer { min-height: 52px; }
+.modal-body:has(#scope-box) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); column-gap: 16px; align-items: start; padding: 4px 16px 8px; }
+.modal-body:has(#scope-box) > * { grid-column: 1; min-width: 0; }
+.modal-body:has(#scope-box) > #scope-box { grid-column: 2; grid-row: 1 / span 6; }
+.modal-body:has(#scope-box) .scp { margin-top: 0; }
+.modal-body:has(#scope-box) .scp-list { max-height: clamp(180px, 50vh, 420px); }
+@media (max-width: 520px) {
+  .modal-body:has(#scope-box) { display: block; }
+  .modal-body:has(#scope-box) .scp { margin-top: 12px; }
+  .modal-body:has(#scope-box) .scp-list { max-height: 40vh; }
+}
+.modal-body:has(#scope-box) .scp-fieldset { padding: 4px 10px 6px; }
+.modal-body:has(#scope-box) .scp-radio { margin: 2px 0; }
+.modal-body:has(#scope-box) .scp-list { max-height: clamp(160px, 44vh, 420px); }
+.modal-body:has(#scope-box) .scp-hint { margin-top: 4px; }

@@ -1,0 +1,11 @@
+{
+  "name": "release-scope-timeline",
+  "title": "Scope Timeline",
+  "icon": "release",
+  "entity_type": ["release"],
+  "views": ["list", "details"],
+  "single_entity": true,
+  "events": false,
+  "dialog": "large",
+  "url": "{bundle_url}/index.html?shared_space={shared_space}&workspace={workspace}&entity_ids={entity_ids}&entity_type={entity_type}&octane_url={octane_url}&xsrf_token={xsrf_token}&context_release={context_release}"
+}
