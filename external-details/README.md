@@ -15,22 +15,23 @@ A sidebar plugin that showcases the sidebar plugin APIs. Use it as a template fo
   - `octane_set_dialog_title`, `octane_close_dialog`
 
 ## Where it appears
-The bundle defines two actions:
+The example provides two separately installable actions:
 
-| Action | Tab title | Entities | Modules |
-|---|---|---|---|
-| `general-details-in-panel` | Custom Preview | work items, tests | Backlog, Team backlog |
-| `pipeline-details` | Pipeline Preview | pipeline runs | Pipelines |
+| Action | Tab title | Entities | Modules | Download |
+|---|---|---|---|---|
+| `general-details-in-panel` | Custom Preview | work items, tests | Backlog, Team backlog | [external-details.zip](dist/external-details.zip) |
+| `pipeline-details` | Pipeline Preview | pipeline runs | Pipelines | [pipeline-details.zip](dist/pipeline-details.zip) |
 
 ## Structure
 | Folder | Content |
+|---|---|
 | `src/` | Plugin source: `external-details.html`, `external-details.js` |
-| `dist/` | `external-details.zip` (the bundle) and `external-details.json` (the action definitions) |
+| `dist/` | `external-details.zip` and `pipeline-details.zip` (one action per bundle), with their corresponding `external-details.json` and `pipeline-details.json` action definitions |
 
 ## Deploy
 1. In the product, go to **Settings** > **Management** > **External action editor**.
-2. Click **Upload Bundle** and upload `dist/external-details.zip`.
-3. Add the contents of `dist/external-details.json` as the action definitions.
+2. Click **Upload Bundle**, choose **Upload New Action**, and upload `dist/external-details.zip` for Custom Preview.
+3. Repeat with `dist/pipeline-details.zip` to install Pipeline Preview. Each ZIP contains its own `action-configuration.json`.
 4. Save, then select an item in the Backlog grid, or a run in the Pipelines module.
 
 ## Using the plugin after deployment
@@ -64,11 +65,20 @@ The `pipeline-details` action in the **Pipelines** module (Test Runs), with the 
 <img src="images/05-pipeline-preview.png" width="760" alt="Pipeline Preview">
 
 ## Rebuild the bundle
-The JSON `url` is `{bundle_url}/external-details/external-details.html`, so the zip must contain a top-level `external-details` folder holding the files from `src/`.
+Both packages contain the same application files. Each ZIP must include `action-configuration.json` at its root with a single action definition and an `external-details/` folder holding the files from `src/`. Run the following from this example's directory.
 
 ```sh
-mkdir -p build/external-details && cp src/* build/external-details/
-cd build && zip -r ../dist/external-details.zip external-details
+dist_dir="$PWD/dist"
+build_dir=$(mktemp -d)
+mkdir "$build_dir/external-details"
+cp src/* "$build_dir/external-details/"
+
+for action in external-details pipeline-details; do
+  cp "$dist_dir/$action.json" "$build_dir/action-configuration.json"
+  (cd "$build_dir" && zip -r "$build_dir/$action.zip" action-configuration.json external-details)
+  mv "$build_dir/$action.zip" "$dist_dir/$action.zip"
+done
+rm -r "$build_dir"
 ```
 
 See [Sidebar plugins](https://admhelp.microfocus.com/valueedge/en/latest/Online/Content/AdminGuide/external-actions-sidebars.htm) in the help center for the full reference.

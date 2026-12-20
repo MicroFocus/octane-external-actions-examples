@@ -26,13 +26,13 @@ Each example has its own README with details on what it demonstrates, where it a
 | Folder | Content |
 |---|---|
 | `src/` | Source files |
-| `dist/` | The deployable bundle (`.zip`) and, in most examples, the action definition (`.json`) |
+| `dist/` | The deployable bundles (`.zip`) and action definitions (`.json`) |
 
 ## Deploy an example
 1. In the product, go to **Settings** > **Management** > **External action editor**.
-2. Click **Upload Bundle** and upload the example's `dist/*.zip`.
-3. Add the contents of the example's `dist/*.json` as the action definition. The widget zip already includes its definition, so choose **Upload New Action** instead.
-4. Save.
+2. Click **Upload Bundle** and choose **Upload New Action** for Custom Preview, Pipeline Preview, Panel Template, or the scripted widget. These ZIPs include their own action configuration.
+3. Select the example's ZIP and save. Install Custom Preview and Pipeline Preview separately using their respective ZIPs.
+4. For WSJF and Work Items, upload the bundle and add its JSON definition in the editor as described in the example's README.
 
 ## Documentation
 - [Sidebar plugins](https://admhelp.microfocus.com/valueedge/en/latest/Online/Content/AdminGuide/external-actions-sidebars.htm)

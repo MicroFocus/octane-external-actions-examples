@@ -1,0 +1,18 @@
+{
+  "name": "pipeline-details",
+  "title": "Pipeline Preview",
+  "entity_type": [
+    "run_history"
+  ],
+  "views": [
+    "list"
+  ],
+  "icon": "details",
+  "url": "{bundle_url}/external-details/external-details.html?shared_space={shared_space}&workspace={workspace}&user_login={user_login}&email={user_email}&octane_url={octane_url}&context_program={context_program}&context_pipeline={context_pipeline}&context_pipeline_run={context_pipeline_run}#entity_ids={entity_ids}&entity_type={entity_type}&query={query}",
+  "mode": {
+    "name": "side_panel",
+    "modules": [
+      "pipelines"
+    ]
+  }
+}
