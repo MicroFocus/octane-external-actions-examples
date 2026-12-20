@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Defect SLA Tracker</title>
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="sdp-titlebar.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>window.SDP_TITLEBAR = { title: 'Defect SLA & Age Tracker', newTab: false };</script>
+    <script src="sdp-titlebar.js"></script>
+    <div class="container">
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <span class="title">Defect SLA Tracker</span>
+                <button id="refreshBtn">Refresh</button>
+            </div>
+            <div class="toolbar-right">
+                <input type="text" id="filterInput" placeholder="Filter ID/Name...">
+                <select id="severityFilter">
+                    <option value="">All Severities</option>
+                    <option value="Critical">Critical/High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+        </div>
+        
+        <div id="status-bar" class="status-bar">Initializing...</div>
+
+        <div class="grid-wrapper">
+            <table id="resultsTable">
+                <thead>
+                    <tr>
+                        <th data-sort="id" class="sortable" style="width: 80px;">ID ↕</th>
+                        <th data-sort="name" class="sortable">Name ↕</th>
+                        <th data-sort="severity" class="sortable" style="width: 90px;">Severity ↕</th>
+                        <th data-sort="phase" class="sortable" style="width: 100px;">Phase ↕</th>
+                        <th data-sort="days" class="sortable" style="width: 100px; text-align: center;">Age (Days) ↕</th>
+                        <th data-sort="sla" class="sortable" style="width: 120px; text-align: center;">SLA Status ↕</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows injected via JS -->
+                </tbody>
+            </table>
+        </div>
+        <div class="legend">
+            <span class="dot red"></span> Breached
+            <span class="dot yellow"></span> Warning (&lt; 7 days)
+            <span class="dot green"></span> Safe
+        </div>
+    </div>
+    <script src="plugin.js"></script>
+</body>
+</html>

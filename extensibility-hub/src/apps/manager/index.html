@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="referrer" content="same-origin"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>External Actions Manager</title>
+  <!-- Bundle-hosted native styling -->
+  <link rel="stylesheet" href="/ui/external-actions/style/alm-octane-style.css"/>
+  <link rel="stylesheet" href="../../sdp-ui.css"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="../../sdp-theme.css"/>
+  <link rel="stylesheet" href="../../scope.css"/>
+</head>
+<body class="sdp-app">
+
+  <!-- Error banner (always present, hidden by default) -->
+
+  <!-- Loading state -->
+  <div id="loading-container" class="loading-container">
+    <div class="loading-spinner">
+      <svg viewBox="0 0 50 50" class="spinner-svg" width="48" height="48">
+        <circle cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
+      </svg>
+    </div>
+    <div class="loading-text">Loading registry&hellip;</div>
+    <div id="loading-status" class="loading-status"></div>
+  </div>
+
+  <!-- Main app (hidden until load completes) -->
+  <div id="main-content" class="app-shell" style="display:none;">
+
+    <div class="app-header sdp-toolbar" role="toolbar" aria-label="External Actions Manager">
+      <span class="app-subtitle" id="registry-count"></span>
+      <div class="toolbar-spacer sdp-spacer"></div>
+      <button type="button" class="btn-ghost sdp-btn sdp-btn-text" id="btn-refresh">
+        Refresh
+      </button>
+      <button type="button" class="btn-primary sdp-btn sdp-btn-primary" id="btn-add-new">
+        + Add new action
+      </button>
+      <input type="file" id="file-add-new" accept=".zip" hidden />
+    </div>
+
+    <div id="error-banner" class="error-banner"></div>
+    <div class="app-body">
+      <div class="table-wrapper">
+        <table class="core-sdp-table" id="registry-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="title" tabindex="0" aria-sort="ascending">Title</th>
+              <th class="sortable" data-sort="name" tabindex="0">Name</th>
+              <th class="sortable" data-sort="type" tabindex="0">Type</th>
+              <th class="sortable" data-sort="entity" tabindex="0">Entity type(s)</th>
+              <th class="sortable" data-sort="views" tabindex="0">Views</th>
+              <th class="sortable" data-sort="scope" tabindex="0">Workspace scope</th>
+              <th class="col-narrow">Actions</th>
+            </tr>
+            <tr class="filter-row">
+              <th><input type="text" class="filter-input" id="filter-title" aria-label="Filter by title" placeholder="Filter&hellip;"/></th>
+              <th><input type="text" class="filter-input" id="filter-name" aria-label="Filter by name" placeholder="Filter&hellip;"/></th>
+              <th><select class="filter-input" id="filter-type" aria-label="Filter by type"><option value="">All</option></select></th>
+              <th><input type="text" class="filter-input" id="filter-entity-type" aria-label="Filter by entity type" placeholder="Filter&hellip;"/></th>
+              <th><input type="text" class="filter-input" id="filter-views" aria-label="Filter by views" placeholder="Filter&hellip;"/></th>
+              <th><input type="text" class="filter-input" id="filter-scope" aria-label="Filter by workspace scope" placeholder="Filter&hellip;"/></th>
+              <th class="col-narrow">
+                <button type="button" class="btn-icon" id="btn-clear-filters" title="Clear all filters" aria-label="Clear all filters">&times;</button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="registry-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <div class="empty-state-icon" aria-hidden="true"><svg class="sdp-icon" viewBox="0 0 16 16" focusable="false"><rect x="3" y="2.5" width="10" height="11.5" rx="1.5"/><path d="M6 2.5h4M5.5 6.5h5M5.5 9h5M5.5 11.5h3"/></svg></div>
+        <div class="empty-state-title" id="empty-state-title">No entries in the registry</div>
+        <div class="empty-state-desc" id="empty-state-desc">Use &ldquo;Add new action&rdquo; to upload a bundle.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit modal -->
+  <div id="edit-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-box sdp-dialog">
+      <div class="modal-header">
+        <h2 id="edit-modal-title">Edit action</h2>
+        <button type="button" class="btn-ghost modal-close" id="edit-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="edit-modal-body">
+        <!-- form injected by JS -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary sdp-btn sdp-btn-primary" id="edit-save">Save changes</button>
+        <button type="button" class="btn-secondary sdp-btn sdp-btn-secondary" id="edit-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div id="delete-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-box modal-box-sm sdp-dialog">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Remove this entry?</h2>
+        <button type="button" class="btn-ghost modal-close" id="delete-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-modal-text"></p>
+        <div class="warning-box">
+          There is no dedicated delete endpoint on this instance: removing an
+          entry only takes it out of the registry list. Any bundle files
+          already uploaded to the server for this action are <strong>not</strong>
+          cleaned up automatically &mdash; this matches the native editor's
+          behavior.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-danger sdp-btn" id="delete-confirm">Remove entry</button>
+        <button type="button" class="btn-secondary sdp-btn sdp-btn-secondary" id="delete-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="file-replace-bundle" accept=".zip" hidden />
+
+  <!-- Upload / replace confirmation modal -->
+  <div id="upload-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-box modal-box-sm sdp-dialog">
+      <div class="modal-header">
+        <h2 id="upload-modal-title">Upload bundle?</h2>
+        <button type="button" class="btn-ghost modal-close" id="upload-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="upload-modal-text"></p>
+        <div class="warning-box" id="upload-modal-warning" style="display:none;"></div>
+        <div id="scope-box"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary sdp-btn sdp-btn-primary" id="upload-confirm">Upload</button>
+        <button type="button" class="btn-secondary sdp-btn sdp-btn-secondary" id="upload-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../zipmanifest.js"></script>
+  <script src="../../terms.js"></script>
+  <script src="../../scope.js"></script>
+  <script src="plugin.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "release_overview_panel",
+  "title": "Release Overview",
+  "icon": "release",
+  "entity_type": [
+    "release"
+  ],
+  "views": [
+    "list",
+    "details"
+  ],
+  "single_entity": true,
+  "events": false,
+  "mode": {
+    "name": "side_panel",
+    "modules": [
+      "releases"
+    ]
+  },
+  "url": "{bundle_url}/index.html?shared_space={shared_space}&workspace={workspace}&entity_ids={entity_ids}&entity_type={entity_type}&octane_url={octane_url}&xsrf_token={xsrf_token}"
+}

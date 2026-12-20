@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Scope Timeline</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="rst-app">
+
+  <div id="sdp-titlebar" class="sdp-titlebar" hidden>
+    <span id="sdp-titlebar-name" class="sdp-titlebar-name">Scope Timeline</span>
+  </div>
+  <button type="button" id="sdp-newtab-btn" class="sdp-icon-btn" title="Open in new tab" aria-label="Open in new tab" hidden>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6.5 2.75h-3a.75.75 0 0 0-.75.75v9c0 .414.336.75.75.75h9a.75.75 0 0 0 .75-.75v-3"/><path d="M9.5 2.75h3.75V6.5M13.25 2.75L7.5 8.5"/></svg>
+  </button>
+  <button type="button" id="sdp-version-btn" class="sdp-icon-btn" title="Version" aria-label="Version" aria-haspopup="dialog" aria-expanded="false" aria-controls="sdp-version-pop">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.75"/><circle cx="8" cy="4.9" r=".55" fill="currentColor"/></svg>
+  </button>
+  <div id="sdp-version-pop" class="sdp-version-pop" role="dialog" aria-label="Version" tabindex="-1" hidden>
+    <dl id="sdp-version-list"><dt>Item</dt><dd id="sdp-version-name"></dd><dt>Version</dt><dd id="sdp-version-value"></dd><dt>Build date</dt><dd id="sdp-version-date"></dd></dl>
+    <p id="sdp-version-unavailable" hidden>Version unavailable</p>
+  </div>
+
+  <div class="rst-toolbar">
+    <div class="rst-field">
+      <label for="rst-release" class="rst-label">Release</label>
+      <select id="rst-release" class="rst-select rst-select-wide"><option value="">Loading releases…</option></select>
+    </div>
+    <div class="rst-field">
+      <label for="rst-cutoff" class="rst-label">Cutoff milestone</label>
+      <select id="rst-cutoff" class="rst-select"></select>
+    </div>
+    <div class="rst-field">
+      <span class="rst-label">Late window before cutoff</span>
+      <div class="rst-seg" role="group" aria-label="Late window" id="rst-win"></div>
+    </div>
+    <div class="rst-field">
+      <span class="rst-label">Timeline</span>
+      <div class="rst-seg" role="group" aria-label="Timeline range" id="rst-range"></div>
+    </div>
+    <div class="rst-field">
+      <span class="rst-label">Sprints</span>
+      <label class="rst-switch" for="rst-sprints">
+        <input type="checkbox" id="rst-sprints" checked>
+        <span class="rst-switch-track" aria-hidden="true"><span class="rst-switch-thumb"></span></span>
+        <span>Show sprints</span>
+      </label>
+    </div>
+    <div class="rst-field">
+      <span class="rst-label">Removed items</span>
+      <label class="rst-switch" for="rst-removed">
+        <input type="checkbox" id="rst-removed" checked>
+        <span class="rst-switch-track" aria-hidden="true"><span class="rst-switch-thumb"></span></span>
+        <span>Show removed</span>
+      </label>
+    </div>
+    <div class="rst-field">
+      <span class="rst-label">Quality</span>
+      <label class="rst-switch" for="rst-tests">
+        <input type="checkbox" id="rst-tests">
+        <span class="rst-switch-track" aria-hidden="true"><span class="rst-switch-thumb"></span></span>
+        <span>Show tests</span>
+      </label>
+    </div>
+    <div class="rst-field">
+      <span class="rst-label">Item types</span>
+      <div class="rst-types" role="group" aria-label="Item types" id="rst-types"></div>
+    </div>
+    <div class="rst-source" id="rst-source"></div>
+    <div class="rst-reload-box">
+      <button type="button" class="rst-btn rst-reload" id="rst-reload" title="Load the latest data for this release from Core SDP">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>
+        <span>Reload</span>
+      </button>
+      <span class="rst-loaded" id="rst-loaded" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="rst-body">
+    <div class="rst-progress" id="rst-progress" hidden>
+      <div class="rst-progress-text" id="rst-progress-text">Loading…</div>
+      <div class="rst-progress-track"><div class="rst-progress-bar" id="rst-progress-bar"></div></div>
+    </div>
+
+    <div class="rst-banner" id="rst-banner" hidden></div>
+
+    <div id="rst-content" hidden>
+      <div class="rst-kpis" id="rst-kpis"></div>
+      <section class="rst-quality" id="rst-quality" hidden></section>
+
+      <section class="rst-card">
+        <div class="rst-card-head">
+          <h2 class="rst-h2">Items assigned to the release over time</h2>
+          <div class="rst-legend">
+            <span class="rst-legend-item"><span class="rst-legend-line"></span>Total in scope (right axis)</span>
+            <span class="rst-legend-item"><span class="rst-legend-zone"></span>Late zone</span>
+          </div>
+        </div>
+        <div class="rst-chart" id="rst-chart"></div>
+      </section>
+
+      <section class="rst-card rst-table-card">
+        <div class="rst-table-head">
+          <div class="rst-tabs" role="tablist" aria-label="Item lists" id="rst-tabs"></div>
+          <button type="button" class="rst-btn" id="rst-export">Export CSV</button>
+        </div>
+        <div class="rst-table-wrap" id="rst-table"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="plugin.js"></script>
+</body>
+</html>

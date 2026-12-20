@@ -1,0 +1,14 @@
+{
+  "name": "entity-phase-inspector",
+  "title": "Workflow",
+  "icon": "tree-hierarchy",
+  "entity_type": ["work_item", "test", "requirement_document", "task", "bdd_spec", "model", "unit"],
+  "views": ["list", "details"],
+  "single_entity": true,
+  "events": false,
+  "mode": {
+    "name": "side_panel",
+    "modules": ["backlog", "team_backlog", "quality", "defects", "requirements", "model_based_testing", "my_work_work_item", "my_work_feature", "my_work_requirement", "my_work_task", "my_work_test", "my_work_model_item"]
+  },
+  "url": "{bundle_url}/index.html?shared_space={shared_space}&workspace={workspace}&entity_ids={entity_ids}&entity_type={entity_type}&octane_url={octane_url}&xsrf_token={xsrf_token}"
+}

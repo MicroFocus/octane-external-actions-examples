@@ -1,0 +1,32 @@
+/* Public tab extras. style.css (copied from the External Actions Manager at
+ * build time) provides the table and filter layout; colours, badges, dialogs and
+ * facts come from ../../sdp-theme.css (core-sdp-ui-kit tokens). */
+
+/* one-line privacy note under the table (sec review L3) */
+.gh-note { flex: 0 0 auto; margin: 6px 0 0; font-size: var(--hub-fs-sm); color: var(--hub-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* toolbar: repo name next to the count, never wraps (toolbar stays one row) */
+.gh-source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hub-fs-sm); color: var(--hub-text-3); }
+
+/* UI KIT GAP 12: README / markdown block in a dialog; UI KIT GAP 13: screenshot strip. Kit tokens only. */
+/* details dialog */
+.gh-detail-box { width: min(720px, 94vw); }
+.gh-detail-body { max-height: 65vh; overflow: auto; }
+.gh-readme { font-size: var(--hub-fs); line-height: 1.5; color: var(--hub-text); overflow-wrap: anywhere; }
+.gh-readme h3, .gh-readme h4, .gh-readme h5 { margin: 12px 0 6px; color: var(--hub-text); }
+.gh-readme h3 { font-size: var(--hub-fs-lg); }
+.gh-readme h4, .gh-readme h5 { font-size: var(--hub-fs); }
+.gh-readme p { margin: 6px 0; }
+.gh-readme code { padding: 0 3px; border-radius: var(--hub-r-sm); background: var(--hub-level0); font-family: var(--hub-mono); }
+.gh-readme pre { padding: 8px; overflow: auto; border-radius: var(--hub-r-sm); background: var(--hub-level0); font-family: var(--hub-mono); font-size: var(--hub-fs-sm); }
+.gh-readme table { border-collapse: collapse; margin: 6px 0; }
+.gh-readme td { padding: 3px 8px; border: 1px solid var(--hub-border); }
+.gh-readme .gh-source { display: block; white-space: normal; }
+.gh-images { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.gh-images img { max-width: 100%; max-height: 320px; border: 1px solid var(--hub-border); border-radius: var(--hub-r-sm); }
+
+/* Same table behaviour as the External Actions Manager tab: automatic layout, text wraps, Actions column shrink-wraps its icon buttons (.btn-icon from style.css). No horizontal scroll. */
+.gal-page #registry-table col { width: auto; }
+.gal-page #registry-table th.col-narrow, .gal-page #registry-table td.col-narrow { width: 1%; white-space: nowrap; text-align: left; }
+.gal-page .table-wrapper { overflow-x: hidden; }
+.gal-page #registry-table .gal-ph { display: inline-block; width: 26px; height: 26px; vertical-align: middle; }

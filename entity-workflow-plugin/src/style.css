@@ -1,0 +1,1002 @@
+/* ── Design tokens (§D1) ─────────────────────────────────────────── */
+:root {
+  --font-primary: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, sans-serif;
+  --fs-xs:   11px;
+  --fs-sm:   12px;
+  --fs-base: 13px;
+  --fw-normal:   400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+  --color-bg:             #ffffff;
+  --color-bg-secondary:   #f8f9fa;
+  --color-bg-tertiary:    #f1f3f4;
+  --color-text-primary:   #2d3436;
+  --color-text-secondary: #636e72;
+  --color-text-tertiary:  #999999;
+  --color-primary:        #0059ff;
+  --color-link:           #1a73e8;
+  --color-active-bg:      #e8f0fe;
+  --color-active-text:    #1558b0;
+  --color-done-text:      #1e7e34;
+  --color-border:         #e0e0e0;
+  --color-border-light:   #eeeeee;
+  --color-blocked:        #d93025;
+  --color-blocked-bg:     #fce8e6;
+  --color-blocked-text:   #b3261e;
+  --jato-cta-focus-border: #0029BF;
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --radius-sm:     3px;
+  --radius-md:     4px;
+  --radius-pill:   100px;
+  --radius-circle: 50%;
+  --ease-default:  cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast:   150ms;
+  --duration-normal: 250ms;
+}
+
+/* ── Reset ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+/* Core SDP uses the iframe content's intrinsic min-width to clamp how
+   narrow the user can drag the side panel divider. Two things must
+   be true to let the panel shrink freely:
+     1. No element may overflow the document horizontally
+     2. Every flex/grid child must be allowed to shrink below its
+        content's intrinsic min-width (flexbox default is `auto`)
+   !important is required: the host's own alm-octane-style.css (loaded
+   before this file) sets a desktop min-width on html/body that would
+   otherwise win and lock the panel's minimum drag width. */
+html, body {
+  overflow-x: hidden !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+}
+/* Safety net: any element may shrink below its content width.
+   Targeted overrides re-establish minimums where genuinely needed. */
+* { min-width: 0; }
+
+body {
+  font-family: var(--font-primary);
+  font-size: var(--fs-base);
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────── */
+.core-sdp-sidebar {
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--sp-3);
+  background: var(--color-bg);
+}
+
+/* ── Error banner ────────────────────────────────────────────────── */
+.error-banner {
+  display: none;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--color-blocked-bg);
+  color: var(--color-blocked-text);
+  border-left: 3px solid var(--color-blocked);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-3);
+}
+
+/* ── Skeleton: per-piece horizontal shimmer + row stagger ────────── */
+/* Each piece animates on its own (the user prefers the per-piece feel),
+   but rows are staggered top-to-bottom so the shimmer ripples through
+   the workflow in its reading direction. The rail line uses a vertical
+   shimmer so it visually "flows" downward like the workflow itself. */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+@keyframes shimmer-v {
+  0%   { background-position: 0 -200px; }
+  100% { background-position: 0  200px; }
+}
+.skeleton {
+  background: linear-gradient(90deg,
+    #e9ecef 25%,
+    #f4f5f7 50%,
+    #e9ecef 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: var(--radius-sm);
+}
+.skeleton-line        { height: 11px; margin-bottom: 6px; border-radius: var(--radius-pill); }
+.skeleton-line.wide   { width: 85%; }
+.skeleton-line.mid    { width: 60%; }
+.skeleton-line.short  { width: 38%; }
+.skeleton-circle      { width: 26px; height: 26px; border-radius: var(--radius-circle); flex-shrink: 0; }
+.skeleton-badge       { width: 90px; height: 22px; border-radius: var(--radius-pill); margin-top: var(--sp-3); }
+.skeleton-header      { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.skeleton-header-lines { flex: 1; }
+.skeleton-stepper     { margin-top: var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-2); }
+
+/* ── Workflow-shaped skeleton (mirrors plugin.js layout constants) ── */
+/* Constants must stay in sync with plugin.js:
+   NW=110, NH=24, ROW_H=56 (24 chip + 32 gap), COL_GAP=24, PAD_LEFT=16   */
+.workflow-skeleton { padding-top: 12px; }
+
+/* Stagger: each row's shimmer starts slightly later than the row
+   above, so the highlight band ripples top-to-bottom through the
+   workflow. Step ≈ ROW_H / animation-velocity, tuned by eye. */
+.ws-chips > .ws-row:nth-child(1) > .skeleton { animation-delay: 0.00s; }
+.ws-chips > .ws-row:nth-child(2) > .skeleton { animation-delay: 0.12s; }
+.ws-chips > .ws-row:nth-child(3) > .skeleton { animation-delay: 0.24s; }
+.ws-chips > .ws-row:nth-child(4) > .skeleton { animation-delay: 0.36s; }
+.ws-chips > .ws-row:nth-child(5) > .skeleton { animation-delay: 0.48s; }
+
+/* Rail dots + labels match the same top-to-bottom stagger as the pill
+   rows. Child 1 of .ws-rail is the rail line; children 2–6 are the rows. */
+.ws-rail-row:nth-child(2) > .skeleton { animation-delay: 0.00s; }
+.ws-rail-row:nth-child(3) > .skeleton { animation-delay: 0.12s; }
+.ws-rail-row:nth-child(4) > .skeleton { animation-delay: 0.24s; }
+.ws-rail-row:nth-child(5) > .skeleton { animation-delay: 0.36s; }
+.ws-rail-row:nth-child(6) > .skeleton { animation-delay: 0.48s; }
+
+/* The rail line is tall and thin — a horizontal shimmer wouldn't
+   register. Give it a VERTICAL shimmer that flows top-to-bottom,
+   echoing the workflow direction explicitly. */
+.ws-rail-line {
+  background: linear-gradient(180deg,
+    #e9ecef 25%,
+    #c6d4ea 50%,
+    #e9ecef 75%) !important;
+  background-size: 100% 400px !important;
+  animation: shimmer-v 1.6s infinite linear !important;
+}
+
+/* Subtle pulse for "current" placeholders so they stay asserted
+   between shimmer cycles. */
+@keyframes skel-current-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(51, 130, 255, 0.30); }
+  50%      { box-shadow: 0 0 0 5px rgba(51, 130, 255, 0.00); }
+}
+.ws-flex   { display: flex; align-items: flex-start; min-width: 0; }
+.ws-chips  {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-left: 16px;
+  min-width: 0;
+  /* Skeleton rows have fixed-width pills + non-shrinking gaps. Clip
+     overflow so wide rows don't push the document min-width up and
+     prevent the user from shrinking the side panel. */
+  overflow: hidden;
+}
+.ws-pill {
+  width: 110px;
+  height: 24px;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+/* Blue-tinted "current" pill — same shimmer mechanism as base pills,
+   but with a blue gradient so it asserts as the highlighted phase.
+   Combines with a soft outward pulse ring. */
+.ws-pill-current {
+  background: linear-gradient(90deg,
+    #e3f1ff 25%,
+    #f4f9ff 50%,
+    #e3f1ff 75%) !important;
+  background-size: 800px 100% !important;
+  outline: 2px solid rgba(51, 130, 255, 0.4);
+  outline-offset: -2px;
+  animation: shimmer 1.4s infinite linear,
+             skel-current-pulse 1.8s ease-in-out infinite !important;
+}
+.ws-rail {
+  width: 58px;
+  flex-shrink: 0;
+  position: relative;
+  height: 260px;
+}
+.ws-row    { display: flex; gap: 24px; align-items: center; min-width: 0; }
+/* One rail stop: dot + label, absolutely placed at the chip-row Y. */
+.ws-rail-row {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+.ws-rail-label {
+  height: 8px;
+  width: 34px;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+.ws-rail-label.wide  { width: 40px; }
+.ws-rail-label.mid   { width: 30px; }
+.ws-rail-label.short { width: 22px; }
+.ws-rail-line {
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  width: 2px;
+  height: 224px;   /* 4 row-gaps × 56px */
+  border-radius: 100px;
+}
+.ws-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ws-dot-current {
+  background: linear-gradient(90deg,
+    #3382ff 25%,
+    #6ba6ff 50%,
+    #3382ff 75%) !important;
+  background-size: 800px 100% !important;
+  animation: shimmer 1.4s infinite linear,
+             skel-current-pulse 1.8s ease-in-out infinite !important;
+}
+
+/* ── Panel body ──────────────────────────────────────────────────── */
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;  /* containing block for the floating tooltip */
+}
+/* ── Workflow header row ─────────────────────────────────────────────
+   Reserves a constant 32px-tall slot above the diagram so the panel never
+   jumps when swapping between the default caption and the Back button.
+   Default view: a status caption. Pinned view (panel-body.wf-pinned): the
+   JATO UX "Subtle button" (see design-system §D4 .btn-subtle). Caption and
+   button share the SAME text style (Roboto 14/18, regular, #1E1E1E) and
+   height so the swap is seamless. */
+.wf-header { margin: 0 0 8px; min-height: 32px; }
+
+.wf-caption {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  /* JATO Help-text style (Figma 3372:18550 .Help-text): italic, 12/16,
+     tertiary text color, 0 tracking. Font family stays Roboto (plugin). */
+  font-family: var(--font-primary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  color: #707175;
+}
+.panel-body.wf-pinned .wf-caption { display: none; }
+
+.wf-back {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+  color: #1e1e1e;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+.wf-back:hover  { background: rgba(19, 26, 46, 0.06); }
+.wf-back:active { background: rgba(19, 26, 46, 0.12); }
+.wf-back:hover, .wf-back:focus, .wf-back:active { box-shadow: none; }
+.wf-back:focus, .wf-back:focus-visible { outline: none; }
+.wf-back-arrow { font-size: 16px; line-height: 1; }
+.panel-body.wf-pinned .wf-back { display: inline-flex; }
+
+/* ── Phase tooltip (JATO Design System "Tooltip", node 3362:17130) ────
+   Exact tokens from the Figma design-system component:
+     --jato-tooltips-background  #141b2e   (dark navy)
+     --jato-tooltips-text-color  #dadfe6   (cool light gray)
+     --jato-radii-med            6px
+     --jato-padding-xl           12px      (horizontal)
+     --jato-padding-lrg          8px       (vertical)
+     Font    Roboto Regular 12px / 16px line-height, weight 400
+     Pointer 12.6×7 (bottom), fill #141b2e
+     Elevation 3: drop-shadow 0 6px 10px rgba(0,0,0,0.10) */
+.phase-tooltip {
+  /* position: fixed so we can escape the panel-body's overflow:hidden
+     box (otherwise tooltips near the panel header get clipped). */
+  position: fixed;
+  background: #141b2e;
+  color: #dadfe6;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  /* Allow wrapping for long descriptions; max-width caps the bubble.
+     Do NOT set overflow:hidden — would clip the ::after pointer. */
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  z-index: 1000;
+  max-width: 272px;
+  text-align: left;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.10));
+  opacity: 0;
+  /* NO transform here — JS computes the exact pixel top/left so the
+     pointer tip lands precisely 2px from the chip edge. Earlier the
+     transform-based positioning drifted because the measurement pass
+     happened with the transform applied, throwing off the math. */
+  transition: opacity 120ms ease-out;
+}
+.phase-tooltip.show { opacity: 1; }
+
+/* Tooltip contents: phase name (Medium) then the description beneath it.
+   Both use the JATO tooltip text token color #dadfe6; the name carries a
+   mild weight emphasis for hierarchy. */
+.phase-tip-name { font-weight: var(--fw-medium); }
+.phase-tip-desc { margin-top: 4px; font-weight: var(--fw-normal); color: #dadfe6; }
+
+/* Downward pointer — 12.6×7 triangle (JATO tooltip pointer, node 3362:17130).
+   Sits under the CHIP, not the bubble center: when the bubble gets clamped
+   to a viewport edge, the JS sets `--pointer-x` (in px from the bubble's
+   left edge) so the pointer continues to align with the hovered chip.
+   Falls back to 50% (centered) when --pointer-x is unset. */
+.phase-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--pointer-x, 50%);
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6.5px solid transparent;
+  border-right: 6.5px solid transparent;
+  border-top: 7px solid #141b2e;
+}
+/* When flipped BELOW: pointer flips to top edge, pointing up at chip */
+.phase-tooltip.below::after {
+  top: auto;
+  bottom: 100%;
+  border-top: none;
+  border-bottom: 7px solid #141b2e;
+}
+
+/* ── Entity strip ────────────────────────────────────────────────── */
+.entity-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--color-border-light);
+  min-width: 0;
+}
+.entity-strip-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entity-strip-id {
+  font-size: var(--fs-xs);
+  color: var(--color-link);
+  text-decoration: none;
+  flex-shrink: 0;
+  font-weight: var(--fw-medium);
+}
+.entity-strip-id:hover { text-decoration: underline; }
+
+/* ── Entity type icons (§D7 — VE-JATO) ──────────────────────────── */
+.entity-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-circle);
+  border: 2px solid transparent;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 9px;
+  font-weight: var(--fw-bold);
+  color: #323435;
+  flex-shrink: 0;
+  line-height: 1;
+  user-select: none;
+}
+.entity-icon.sm  { width: 20px; height: 20px; font-size: 8px; border-width: 1.5px; }
+.entity-icon.epic          { border-color: #6c5ce7; background: rgba(108, 92,231,0.10); }
+.entity-icon.feature       { border-color: #e37400; background: rgba(227,116,  0,0.10); }
+.entity-icon.story         { border-color: #e6a817; background: rgba(230,168, 23,0.12); }
+.entity-icon.quality_story { border-color: #00b388; background: rgba(  0,179,136,0.10); }
+.entity-icon.defect        { border-color: #d93025; background: rgba(217, 48, 37,0.10); }
+
+/* ── Section label ───────────────────────────────────────────────── */
+.section-label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--sp-2);
+}
+
+/* ── Progress bar ────────────────────────────────────────────────── */
+.phase-progress {
+  margin-bottom: var(--sp-3);
+}
+.phase-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.phase-progress-step {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-primary);
+}
+.phase-progress-rem {
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+}
+.phase-progress-rem.done {
+  color: var(--color-done-text);
+  font-weight: var(--fw-medium);
+}
+.phase-progress-track {
+  height: 4px;
+  background: var(--color-border-light);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.phase-progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  transition: width var(--duration-normal) var(--ease-default);
+  min-width: 4px;
+}
+
+/* ── Workflow area (SVG + meta-bar) ──────────────────────────────── */
+.workflow-area {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin-bottom: var(--sp-3);
+  min-width: 0;
+  /* Container query context: lets the meta-bar grow + show more of
+     each metaphase name as the user drags the side panel wider. */
+  container-type: inline-size;
+  container-name: workflow;
+}
+
+/* ── Workflow container ──────────────────────────────────────────── */
+.workflow-container {
+  flex: 1;
+  min-width: 0;
+  /* Two-stage responsive width: resolveNW() shrinks chips to fit down to
+     a legible floor (NW_MIN). Below that the chips stay readable and the
+     diagram scrolls horizontally instead of truncating labels into
+     ambiguity. The meta-phase rail is a sibling, so it stays pinned. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+/* Slim, always-visible horizontal scrollbar = the "more to the side"
+   affordance when the diagram is wider than the panel. */
+.workflow-container::-webkit-scrollbar { height: 8px; }
+.workflow-container::-webkit-scrollbar-thumb {
+  background: var(--color-border, #cad1db);
+  border-radius: var(--radius-pill, 100px);
+}
+.workflow-container::-webkit-scrollbar-track { background: transparent; }
+.workflow-container svg {
+  display: block;
+  /* Let chip drop-shadows paint past the viewBox edges; the container still
+     clips at the panel edge (overflow:hidden) so the document can't overflow. */
+  overflow: visible;
+  /* Render at NATURAL size — no max-width scaling. Scaling caused the
+     internal SVG Y coordinates to differ from the meta-bar's CSS Y
+     coordinates, producing the chip ↔ rail-label misalignment seen on
+     first paint. resolveNW() in plugin.js sizes the SVG to fit. */
+}
+/* SVG chip groups should respond to hover (cursor + tooltip trigger) */
+.chip-hit { cursor: default; }
+/* No focus ring on mouse interaction — clicking a phase must not leave a
+   rectangular outline. Keyboard focus keeps a pill-shaped ring (below). */
+.chip-hit:focus { outline: none; }
+.chip-hit:focus-visible { outline: none; }
+/* Keyboard focus: wrap the phase in a 2px pill ring on its own rounded rect,
+   matching the chip shape, in the JATO CTA focus-border color. */
+.chip-hit:focus-visible > rect {
+  stroke: var(--jato-cta-focus-border);
+  stroke-width: 2;
+}
+/* Default view: only non-reachable (muted) phases with incoming transitions are
+   clickable. Once a phase is pinned, any explorable phase can be drilled into. */
+.chip-hit.chip-muted.is-explorable { cursor: pointer; }
+.panel-body.wf-pinned .chip-hit.is-explorable { cursor: pointer; }
+
+/* Selectable state (Chip - Selectable, JATO UX) — hover of a clickable chip, or
+   the pinned chip, gets light-blue fill + deep-blue 1px border. In the default
+   view the hover affordance is limited to muted phases; in the pinned view the
+   masked on-path hover rule (below) takes over. */
+.chip-hit.chip-muted.is-explorable:hover > rect,
+.chip-hit.is-pinned > rect { fill: #E3F1FF; stroke: #0029BF; stroke-width: 1; }
+
+/* Chip drop-shadow (Chip - Selectable, node 3387:109283). Current + available
+   chips carry JATO Elevation 1 (elevation/*/level-1): y 2px, blur 6/2, color
+   elevation/shadow-color/level-1 #0000000f. Muted/disabled chips stay flat. */
+.chip-hit[data-state="current"] > rect,
+.chip-hit[data-state="reachable"] > rect {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.06));
+}
+
+/* Allowed (reachable) phases are clickable to change the entity's phase.
+   Hover gives a light-blue selectable affordance (Chip - Selectable) and lifts
+   to JATO Elevation 2 (elevation/*/level-2): y 2px, blur 4/2, color #0000001a. */
+.chip-hit.is-selectable { cursor: pointer; }
+.chip-hit.is-selectable:hover > rect {
+  fill: #e3f1ff;
+  stroke: #0029bf;
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+}
+
+/* Pinned incoming-transitions view: a background mask fades the whole diagram,
+   then keeps only the pinned phase and the phases that can reach it fully
+   visible. The pre-drawn routing arrows and the rail (direct <path>/<line>
+   children of the SVG) recede; the injected incoming arrows live in
+   <g class="hover-edges"> and stay fully visible. */
+.workflow-container .chip-hit,
+.workflow-container svg > path,
+.workflow-container svg > line { transition: opacity 0.12s ease; }
+.workflow-container.wf-focus .chip-hit { opacity: 0.1; }
+.workflow-container.wf-focus .chip-hit.on-path { opacity: 1; }
+.workflow-container.wf-focus svg > path,
+.workflow-container.wf-focus svg > line { opacity: 0.1; }
+/* While masked, keep the pinned chip crisply interactive but let the faded
+   chips fall through to the empty-space (dismiss) click. */
+.workflow-container.wf-focus .chip-hit:not(.on-path) { pointer-events: none; }
+
+/* The source (predecessor) phases that can reach the pinned phase render in
+   the available/reachable chip style (bg #fafafa, 1px #a3a5a8 border, regular
+   #1e1e1e text) — matching how the active "transitions from current phase"
+   chips look. The pinned target keeps its selectable-blue styling
+   (.is-pinned above). */
+.workflow-container.wf-focus .chip-hit.on-path:not(.is-pinned) > rect {
+  fill: #fafafa;
+  stroke: #a3a5a8;
+  stroke-width: 1;
+}
+.workflow-container.wf-focus .chip-hit.on-path:not(.is-pinned) text {
+  fill: #1e1e1e;
+  font-weight: 400;
+}
+/* Preserve the selectable-blue hover affordance on the (still clickable)
+   source phases while masked — this is what invites the next drill-down. */
+.workflow-container.wf-focus .chip-hit.is-explorable.on-path:hover > rect {
+  fill: #E3F1FF;
+  stroke: #0029BF;
+  stroke-width: 1;
+}
+
+/* The background mask covers the whole panel: the meta-phase rail goes quiet
+   alongside the faded diagram while a phase is pinned. */
+.workflow-area .meta-bar { transition: opacity 0.12s ease; }
+.panel-body.wf-pinned .meta-bar { opacity: 0.1; }
+
+/* ── Meta-phase bar ──────────────────────────────────────────────── */
+.meta-bar {
+  width: 58px;
+  flex-shrink: 0;
+  position: relative;
+  /* Absolute-positioned children (item rows with labels) can otherwise
+     overflow this 58px box and push the document scrollWidth, which
+     locks the host's panel-resize minimum. Clip them here. */
+  overflow: hidden;
+}
+
+/* Segment lines connecting adjacent metaphase rows */
+.meta-seg {
+  position: absolute;
+  left: 4px;
+  width: 2px;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+.meta-seg.seg-done   { background: #b8c9e3; }
+.meta-seg.seg-active { background: var(--color-primary); }
+
+/* Dot + label at each metaphase row */
+.meta-bar-item {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transform: translateY(-50%);
+}
+.meta-bar-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-circle);
+  background: var(--color-border);
+  border: 2px solid var(--color-border);
+  flex-shrink: 0;
+}
+.meta-bar-item.is-done .meta-bar-dot {
+  background: #b8c9e3;
+  border-color: #b8c9e3;
+}
+.meta-bar-item.is-current .meta-bar-dot {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.meta-bar-label {
+  font-size: 9px;
+  font-weight: var(--fw-medium);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  line-height: 1.2;
+  /* Cap label width so long metaphase names don't extend past the
+     58px rail and push the document scrollWidth. */
+  max-width: 42px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-bar-item.is-done    .meta-bar-label { color: #7a94b0; }
+.meta-bar-item.is-current .meta-bar-label {
+  color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+}
+
+/* ── Responsive meta-bar widths ──────────────────────────────────────
+   Container query on .workflow-area: when the side panel is dragged
+   wider, the rail expands and the labels reveal more characters
+   before ellipsis. Steps chosen so each tier reveals roughly one more
+   word of a typical metaphase name. */
+@container workflow (min-width: 380px) {
+  .meta-bar       { width: 86px; }
+  .meta-bar-label { max-width: 68px; font-size: 10px; }
+}
+@container workflow (min-width: 500px) {
+  .meta-bar       { width: 120px; }
+  .meta-bar-label { max-width: 102px; font-size: 11px; }
+}
+@container workflow (min-width: 680px) {
+  .meta-bar       { width: 160px; }
+  .meta-bar-label { max-width: 142px; font-size: 11px; }
+}
+
+/* ── Legend ──────────────────────────────────────────────────────── */
+.workflow-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--color-border-light);
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.legend-swatch.current { background: #e8f0fe; border: 2px solid #0059ff; }
+.legend-swatch.fwd     { background: #ffffff; border: 1.5px solid #2d3436; }
+.legend-swatch.bk      { background: #fff7ed; border: 1.5px solid #e37400; }
+.legend-swatch.other   { background: #f5f6f7; border: 1px solid #e0e0e0; }
+
+/* ── Empty state ─────────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px var(--sp-3);
+  color: var(--color-text-tertiary);
+}
+.empty-state-icon  { font-size: 32px; margin-bottom: var(--sp-2); opacity: 0.4; }
+.empty-state-art   { margin-bottom: var(--sp-3); }
+.empty-state-art svg { display: block; }
+.empty-state-title { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--color-text-secondary); }
+.empty-state-text  { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--color-text-tertiary); max-width: 220px; line-height: 1.5; }
+/* Matches the host's native empty-state text (.empty-state-text in the host). */
+.empty-state-sys-text { margin-top: 10px; max-width: 70%; font-size: 14px; font-weight: 400; color: #707175; text-align: center; line-height: 1.5; }
+
+/* ── Fade-in ─────────────────────────────────────────────────────── */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeSlideIn var(--duration-normal) cubic-bezier(0.0,0,0.2,1) both; }
+
+/* ── Phase-change confirmation dialog ────────────────────────────────
+   JATO "Lightweight – Question message" (Figma 3325:16672). Rendered with
+   Roboto in place of Inter; every other token matches the component:
+     card    bg #fff, 1px rgba(0,0,0,0.15) border, radius 12px,
+             Elevation 3 shadow (0 6px 10px rgba(0,0,0,0.10))
+     title   Roboto Medium 16/20, -0.18px tracking, #47484a
+     buttons 32px tall, radius 6px, Roboto Regular 13/18
+             primary  bg #0059ff / white text
+             secondary white / 1px #0059ff border / #0059ff text */
+.phase-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.15);
+}
+.phase-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.10);
+  overflow: hidden;
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.phase-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 16px 8px 16px;
+}
+.phase-modal-icon {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+  flex-shrink: 0;
+}
+.phase-modal-icon svg { display: block; width: 16px; height: 16px; }
+.phase-modal-title {
+  flex: 1 0 0;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.18px;
+  color: #47484a;
+  word-break: break-word;
+}
+.phase-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px 4px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+/* Header close (X) — shown only in the required-fields modal (Figma
+   3374:109195). The question icon is shown only in the simple confirm. */
+.phase-modal-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #5f6163;
+  cursor: pointer;
+}
+.phase-modal-close:hover { background: rgba(0, 0, 0, 0.05); }
+.phase-modal-close svg { display: block; }
+.phase-modal-overlay.mode-fields .phase-modal-icon { display: none; }
+.phase-modal-overlay:not(.mode-fields) .phase-modal-close { display: none; }
+.phase-modal-overlay.mode-fields .phase-modal-header { align-items: center; }
+.phase-modal-overlay.mode-fields .phase-modal-title {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: -0.36px;
+  color: #1e1e1e;
+}
+/* Field = JATO "Text input": required asterisk + label (11px) + base-input. */
+.phase-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.phase-modal-field-label {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.phase-modal-req {
+  color: #e61300;
+  font-size: 13px;
+  line-height: 1;
+}
+.phase-modal-label-text {
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 16px;
+  color: #5f6163;
+}
+/* JATO base-input: 1px #cacbcc sides/top, darker #707275 underline, top
+   radius only; focus/open turns the underline blue. */
+.jato-input,
+.jato-select {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #cacbcc;
+  border-bottom-color: #707275;
+  border-radius: 6px 6px 0 0;
+  background: #ffffff;
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: #1e1e1e;
+}
+.jato-input {
+  padding: 5px 8px;
+}
+.jato-input::placeholder { color: #64707c; }
+.jato-input:focus { outline: none; border-bottom-color: #0059ff; }
+.jato-textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+.jato-select {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 4px 4px 8px;
+  cursor: pointer;
+}
+.jato-select:focus { outline: none; border-bottom-color: #0059ff; }
+.jato-select.is-open { border-bottom-color: #0059ff; }
+.jato-select-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #1e1e1e;
+}
+.jato-select-value.is-placeholder { color: #64707c; }
+.jato-select-chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #5f6163;
+}
+.jato-select.is-open .jato-select-chevron { transform: rotate(180deg); }
+/* Shared floating value list (on <body> so the modal never clips it). */
+.jato-select-menu {
+  position: fixed;
+  z-index: 1300;
+  background: #ffffff;
+  border: 1px solid #cacbcc;
+  border-radius: 6px;
+  box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.jato-select-search {
+  padding: 6px;
+  border-bottom: 1px solid #ededed;
+}
+.jato-select-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #cacbcc;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  color: #1e1e1e;
+}
+.jato-select-search-input:focus { outline: none; border-color: #0059ff; }
+.jato-select-options {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.jato-select-option {
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #1e1e1e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.jato-select-option:hover { background: #f0f5ff; }
+.jato-select-option.is-selected { background: #e3f1ff; }
+.jato-select-option.is-active { background: #f0f5ff; outline: 2px solid #0b57d0; outline-offset: -2px; }
+.jato-select-empty {
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #64707c;
+}
+.phase-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 64px;
+  padding: 0 16px;
+}
+.phase-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.phase-modal-btn:hover,
+.phase-modal-btn:focus,
+.phase-modal-btn:active { box-shadow: none; }
+.phase-modal-btn:focus-visible { outline: 2px solid var(--jato-cta-focus-border); outline-offset: 1px; }
+.phase-modal-primary {
+  background: #0059ff;
+  color: #ffffff;
+  border-color: #0059ff;
+}
+.phase-modal-primary:hover { background: #0049d6; border-color: #0049d6; }
+.phase-modal-primary:disabled {
+  background: #a8c3ff;
+  border-color: #a8c3ff;
+  cursor: default;
+}
+.phase-modal-secondary {
+  background: #ffffff;
+  color: #0059ff;
+  border-color: #0059ff;
+}
+.phase-modal-secondary:hover { background: #f0f5ff; }

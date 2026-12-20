@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<script src="safe-runtime.js"></script>
+<title>Release Overview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="octane-sidebar" id="app">
+
+  <header class="ro-header" id="ro-header">
+    <h1 class="ro-title" id="ro-title">Release Overview</h1>
+    <div class="ro-tools">
+      <button type="button" id="ro-newtab-btn" class="ro-icon-btn" title="Open in new tab" aria-label="Open in new tab" hidden>
+        <svg class="ro-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 2.75h-3a.75.75 0 0 0-.75.75v9c0 .414.336.75.75.75h9a.75.75 0 0 0 .75-.75v-3"/><path d="M9.5 2.75h3.75V6.5M13.25 2.75L7.5 8.5"/></svg>
+      </button>
+      <button type="button" id="ro-version-btn" class="ro-icon-btn" title="Version" aria-label="Version" aria-haspopup="dialog" aria-expanded="false" aria-controls="ro-version-pop">
+        <svg class="ro-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.75"/><circle cx="8" cy="4.9" r=".55" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div id="ro-version-pop" class="ro-version-pop" role="dialog" aria-label="Version" tabindex="-1" hidden>
+      <h2 class="ro-version-title">Version</h2>
+      <p id="ro-version-unavailable" class="ro-version-unavailable" hidden>Version unavailable</p>
+      <dl id="ro-version-list" class="ro-version-list">
+        <dt>Item</dt><dd id="ro-version-name"></dd>
+        <dt>Version</dt><dd id="ro-version-value"></dd>
+        <dt>Build date</dt><dd id="ro-version-date"></dd>
+      </dl>
+      <div class="ro-version-actions">
+        <button type="button" id="ro-version-copy" class="ro-btn-secondary">Copy</button>
+        <span id="ro-version-msg" class="ro-version-msg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="error-banner" id="error-banner" role="alert"></div>
+
+  <div id="loading-container" class="loading-container">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-status">Loading release overview...</div>
+  </div>
+
+  <div id="main-content" style="display:none">
+
+    <!-- Shown only when no single release is resolved yet (list view, no row checked) -->
+    <div id="pickerBar" class="picker-bar" style="display:none">
+      <label class="form-label">Select a release</label>
+      <div class="form-row">
+        <select id="releasePicker" class="form-select"></select>
+        <button class="btn-primary" id="pickerLoadBtn">View</button>
+      </div>
+    </div>
+
+    <div id="releaseView" style="display:none">
+
+      <!-- Header (always visible, independent of tab) -->
+      <div class="release-header">
+        <div class="release-name" id="releaseName">&nbsp;</div>
+        <div class="release-dates" id="releaseDates">&nbsp;</div>
+        <div class="release-duration" id="releaseDuration"></div>
+      </div>
+
+      <div class="tab-bar" id="tabBar" role="tablist" aria-label="Release views">
+        <button type="button" class="tab-btn active" data-tab="dashboard" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="dashboardTab">Dashboard</button>
+        <button type="button" class="tab-btn" data-tab="overview" role="tab" id="tab-overview" aria-selected="false" tabindex="-1" aria-controls="overviewTab">Overview</button>
+      </div>
+
+      <div id="dashboardTab" class="tab-panel" role="tabpanel" aria-labelledby="tab-dashboard">
+        <div id="dashboardBody"></div>
+
+        <!-- Drill-down (expands below the clicked chart row/segment) -->
+        <div id="dashDrilldown" class="drilldown" style="display:none">
+          <div class="drilldown-header">
+            <span id="dashDrilldownTitle" class="drilldown-title"></span>
+            <button class="btn-ghost" id="dashDrilldownClose">&#10005; Close</button>
+          </div>
+          <div id="dashDrilldownBody" class="drilldown-body"></div>
+        </div>
+      </div>
+
+      <div id="overviewTab" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" style="display:none">
+
+        <!-- Timeline: months ruler, milestones with connector lines, sprint bar -->
+        <div class="timeline-section" id="timelineSection">
+          <div class="gantt-months" id="ganttMonths"></div>
+          <div class="gantt-milestones" id="ganttMilestones"></div>
+          <div class="gantt-sprint-bar" id="ganttSprintBar"></div>
+          <div class="gantt-endpoints">
+            <span id="timelineStartLabel"></span>
+            <span id="timelineEndLabel"></span>
+          </div>
+        </div>
+
+        <!-- Rollup cubes -->
+        <div id="milestoneFilterChip" class="milestone-filter-chip" style="display:none"></div>
+        <div class="cube-grid" id="cubeGrid"></div>
+
+        <!-- Drill-down (expands below the clicked cube) -->
+        <div id="drilldown" class="drilldown" style="display:none">
+          <div class="drilldown-header">
+            <span id="drilldownTitle" class="drilldown-title"></span>
+            <button class="btn-ghost" id="drilldownClose">&#10005; Close</button>
+          </div>
+          <div id="drilldownBody" class="drilldown-body"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+<script src="plugin.js"></script>
+</body>
+</html>
