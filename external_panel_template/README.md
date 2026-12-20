@@ -2,6 +2,10 @@
 
 An empty sidebar plugin skeleton. Use it as a starting point for a new plugin.
 
+> **NOTICE:**
+> 1) By downloading this content you agree to Marketplace Terms of Service and to EULA or Customer Terms for SaaS, as applicable.
+> 2) This plugin is provided solely as a code sample. Customers may choose to use, extend or custom it according to their needs
+
 ## Contents
 `src/` contains:
 - `index.html`: loads the product stylesheet (`/ui/external-actions/style/alm-octane-style.css`), `index.css`, and `index.js`

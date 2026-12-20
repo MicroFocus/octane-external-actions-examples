@@ -2,6 +2,10 @@
 
 A sidebar plugin that lists the work items (defects, user stories, quality stories) belonging to the selected feature. Clicking an item's ID opens it in the product.
 
+> **NOTICE:**
+> 1) By downloading this content you agree to Marketplace Terms of Service and to EULA or Customer Terms for SaaS, as applicable.
+> 2) This plugin is provided solely as a code sample. Customers may choose to use, extend or custom it according to their needs
+
 ## What it demonstrates
 - Reading the current selection from the `entity_ids` URL hash parameter and reacting to selection changes (`onhashchange`) without reloading the plugin.
 - Querying the product REST API for the children of the selected features.

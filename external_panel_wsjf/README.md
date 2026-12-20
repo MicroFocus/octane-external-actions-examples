@@ -2,6 +2,10 @@
 
 A sidebar plugin that shows a feature's WSJF data and lets the user update a field through the product REST API.
 
+> **NOTICE:**
+> 1) By downloading this content you agree to Marketplace Terms of Service and to EULA or Customer Terms for SaaS, as applicable.
+> 2) This plugin is provided solely as a code sample. Customers may choose to use, extend or custom it according to their needs
+
 ## What it demonstrates
 - Reading a feature's `name`, `wsjf_cod`, `rroe`, and `job_size` fields with the REST API.
 - Updating a field (`job_size`) with a `PUT` request, including the `XSRF-HEADER` taken from the `XSRF_COOKIE` cookie.

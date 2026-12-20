@@ -2,6 +2,10 @@
 
 A scripted widget for the product dashboard. It shows a backlog analysis of work items grouped by priority, with a drill-down to the entity list.
 
+> **NOTICE:**
+> 1) By downloading this content you agree to Marketplace Terms of Service and to EULA or Customer Terms for SaaS, as applicable.
+> 2) This plugin is provided solely as a code sample. Customers may choose to use, extend or custom it according to their needs
+
 ## What it demonstrates
 - A widget display page and a configuration page (**Data** tab) that read and save the widget configuration with `octane_read_widget_configuration` and `octane_update_widget_configuration`.
 - Advanced filtering: `octane_show_filter_dialog` and `octane_convert_filter_to_query`.

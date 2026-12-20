@@ -2,6 +2,10 @@
 
 A sidebar plugin that showcases the sidebar plugin APIs. Use it as a template for a new plugin project.
 
+> **NOTICE:**
+> 1) By downloading this content you agree to Marketplace Terms of Service and to EULA or Customer Terms for SaaS, as applicable.
+> 2) This plugin is provided solely as a code sample. Customers may choose to use, extend or custom it according to their needs
+
 ## What it demonstrates
 - The runtime URL parameters the product passes to a plugin (`shared_space`, `workspace`, `user_login`, `email`, `octane_url`, `entity_ids`, `entity_type`, `query`, and the `context_*` parameters) and how it displays them.
 - Sending events from the plugin to the product:

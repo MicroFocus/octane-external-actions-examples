@@ -5,6 +5,10 @@
 # External Actions Examples
 This repository contains examples of various ways to use the external actions capability to create custom UI in OpenText Core Software Delivery Platform (SaaS) and OpenText Software Delivery Management (on-premises), referred to here as "the product".
 
+> **NOTICE:**
+> 1) By downloading this content you agree to Marketplace Terms of Service and to EULA or Customer Terms for SaaS, as applicable.
+> 2) This plugin is provided solely as a code sample. Customers may choose to use, extend or custom it according to their needs
+
 ## Examples
 
 | Example | Type | Description |
