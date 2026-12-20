@@ -1,40 +1,20 @@
-[
-  {
-    "name": "general-details-in-panel",
-    "title": "Custom Preview",
-    "entity_type": [
-      "work_item",
-      "test"
-    ],
-    "views": [
-      "list"
-    ],
-    "icon": "details",
-    "url": "{bundle_url}/external-details/external-details.html?shared_space={shared_space}&workspace={workspace}&user_login={user_login}&email={user_email}&octane_url={octane_url}&context_release={context_release}&context_sprint={context_sprint}&context_milestone={context_milestone}&context_program={context_program}#entity_ids={entity_ids}&entity_type={entity_type}&query={query}",
-    "mode": {
-      "name": "side_panel",
-      "modules": [
-        "backlog",
-        "team_backlog"
-      ]
-    }
-  },
-  {
-    "name": "pipeline-details",
-    "title": "Pipeline Preview",
-    "entity_type": [
-      "run_history"
-    ],
-    "views": [
-      "list"
-    ],
-    "icon": "details",
-    "url": "{bundle_url}/external-details/external-details.html?shared_space={shared_space}&workspace={workspace}&user_login={user_login}&email={user_email}&octane_url={octane_url}&context_program={context_program}&context_pipeline={context_pipeline}&context_pipeline_run={context_pipeline_run}#entity_ids={entity_ids}&entity_type={entity_type}&query={query}",
-    "mode": {
-      "name": "side_panel",
-      "modules": [
-        "pipelines"
-      ]
-    }
+{
+  "name": "general-details-in-panel",
+  "title": "Custom Preview",
+  "entity_type": [
+    "work_item",
+    "test"
+  ],
+  "views": [
+    "list"
+  ],
+  "icon": "details",
+  "url": "{bundle_url}/external-details/external-details.html?shared_space={shared_space}&workspace={workspace}&user_login={user_login}&email={user_email}&octane_url={octane_url}&context_release={context_release}&context_sprint={context_sprint}&context_milestone={context_milestone}&context_program={context_program}#entity_ids={entity_ids}&entity_type={entity_type}&query={query}",
+  "mode": {
+    "name": "side_panel",
+    "modules": [
+      "backlog",
+      "team_backlog"
+    ]
   }
-]
+}

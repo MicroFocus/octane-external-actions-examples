@@ -26,7 +26,7 @@ The example provides two separately installable actions:
 | Folder | Content |
 |---|---|
 | `src/` | Plugin source: `external-details.html`, `external-details.js` |
-| `dist/` | `external-details.zip` and `pipeline-details.zip` (one action per bundle), and `external-details.json` (both action definitions for reference) |
+| `dist/` | `external-details.zip` and `pipeline-details.zip` (one action per bundle), with their corresponding `external-details.json` and `pipeline-details.json` action definitions |
 
 ## Deploy
 1. In the product, go to **Settings** > **Management** > **External action editor**.
@@ -65,7 +65,7 @@ The `pipeline-details` action in the **Pipelines** module (Test Runs), with the 
 <img src="images/05-pipeline-preview.png" width="760" alt="Pipeline Preview">
 
 ## Rebuild the bundle
-Both packages contain the same application files. Each ZIP must include `action-configuration.json` at its root with a single action definition and an `external-details/` folder holding the files from `src/`. Run the following from this example's directory with `jq` installed.
+Both packages contain the same application files. Each ZIP must include `action-configuration.json` at its root with a single action definition and an `external-details/` folder holding the files from `src/`. Run the following from this example's directory.
 
 ```sh
 dist_dir="$PWD/dist"
@@ -73,13 +73,11 @@ build_dir=$(mktemp -d)
 mkdir "$build_dir/external-details"
 cp src/* "$build_dir/external-details/"
 
-jq '.[] | select(.name == "general-details-in-panel")' dist/external-details.json > "$build_dir/action-configuration.json"
-(cd "$build_dir" && zip -r "$build_dir/external-details.zip" action-configuration.json external-details)
-mv "$build_dir/external-details.zip" "$dist_dir/external-details.zip"
-
-jq '.[] | select(.name == "pipeline-details")' dist/external-details.json > "$build_dir/action-configuration.json"
-(cd "$build_dir" && zip -r "$build_dir/pipeline-details.zip" action-configuration.json external-details)
-mv "$build_dir/pipeline-details.zip" "$dist_dir/pipeline-details.zip"
+for action in external-details pipeline-details; do
+  cp "$dist_dir/$action.json" "$build_dir/action-configuration.json"
+  (cd "$build_dir" && zip -r "$build_dir/$action.zip" action-configuration.json external-details)
+  mv "$build_dir/$action.zip" "$dist_dir/$action.zip"
+done
 rm -r "$build_dir"
 ```
 
