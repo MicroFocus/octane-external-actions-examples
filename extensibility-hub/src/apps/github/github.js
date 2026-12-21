@@ -902,7 +902,7 @@
     el.modalConfirm.textContent = 'Retry applying scope';
     el.modalCancel.textContent = 'Close';
     scope.setStatus('The bundle was installed, but the workspace scope was NOT applied: ' + err.message +
-      '. The action may currently be visible in ALL workspaces. Choose "Retry applying scope", or set Workspaces (include) in the Manager tab.');
+      '. The action may currently be visible in ALL workspaces. Choose "Retry applying scope", or set Workspaces (include) in the Manage tab.');
     showToast('Bundle installed, but the workspace scope was not applied.', 'error', 8000);
     try { window.parent.postMessage({ type: 'hub-registry-changed' }, window.location.origin); } catch (e) { /* standalone */ }
     el.modalConfirm.focus();
