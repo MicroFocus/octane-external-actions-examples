@@ -14,8 +14,8 @@
     <h1 class="hub-shell-title sdp-page-title">Extensibility Hub</h1>
     <!-- UI KIT GAP: nested tabs (shell tabs > Agent Hub tabs > Agent sub-tabs). Kept as-is by user decision. -->
     <div class="hub-tabbar sdp-tabs" role="tablist" aria-label="Extensibility Hub sections">
-      <button type="button" role="tab" id="hub-tab-manager" class="hub-tab sdp-tab is-active" aria-selected="true" aria-controls="hub-panel-manager" data-tab="manager">Actions Manager</button>
-      <button type="button" role="tab" id="hub-tab-github" class="hub-tab sdp-tab" aria-selected="false" tabindex="-1" aria-controls="hub-panel-github" data-tab="github">Public</button>
+      <button type="button" role="tab" id="hub-tab-manager" class="hub-tab sdp-tab is-active" aria-selected="true" aria-controls="hub-panel-manager" data-tab="manager">Manage</button>
+      <button type="button" role="tab" id="hub-tab-github" class="hub-tab sdp-tab" aria-selected="false" tabindex="-1" aria-controls="hub-panel-github" data-tab="github">Download</button>
     </div>
     <button type="button" id="hub-newtab-btn" class="sdp-icon-btn hub-newtab-btn" title="Open in new tab" aria-label="Open in new tab" hidden>
       <svg class="sdp-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 2.75h-3a.75.75 0 0 0-.75.75v9c0 .414.336.75.75.75h9a.75.75 0 0 0 .75-.75v-3"/><path d="M9.5 2.75h3.75V6.5M13.25 2.75L7.5 8.5"/></svg>
@@ -23,10 +23,10 @@
     </div>
     <div class="hub-panels">
       <div role="tabpanel" id="hub-panel-manager" class="hub-panel" aria-labelledby="hub-tab-manager">
-        <iframe id="hub-frame-manager" class="hub-frame" title="Actions Manager" data-tab="manager"></iframe>
+        <iframe id="hub-frame-manager" class="hub-frame" title="Manage" data-tab="manager"></iframe>
       </div>
       <div role="tabpanel" id="hub-panel-github" class="hub-panel" aria-labelledby="hub-tab-github" hidden>
-        <iframe id="hub-frame-github" class="hub-frame" title="Public examples" data-tab="github"></iframe>
+        <iframe id="hub-frame-github" class="hub-frame" title="Download" data-tab="github"></iframe>
       </div>
     </div>
     <div id="hub-error" class="hub-error sdp-banner error" role="alert" hidden></div>

@@ -18,8 +18,6 @@ The [Extensibility Hub](extensibility-hub) gives you access to all the examples 
 - **Manage**: edit, download, replace and delete installed extensions.
 - **Download**: browse and install examples from this repository.
 
-In the supplied Hub v1.52.0 build, these tabs are labeled **Actions Manager** and **Public**, respectively.
-
 1. Download [extensibility-hub.zip](extensibility-hub/dist/extensibility-hub.zip).
 2. As a space admin, go to **Settings** > **Management** > **External action editor**. Click **Upload Bundle** and select **Upload New Action** to upload the ZIP.
 3. Activate the Hub in the workspace.
@@ -29,9 +27,11 @@ See the [Extensibility Hub README](extensibility-hub/README.md) for details.
 
 ## Examples
 
+Start with the [Extensibility Hub](extensibility-hub). It gives access to all the other examples and lets you download and install everything in this repository directly from Core SDP.
+
 | Example | Type | Description |
 |---|---|---|
-| [extensibility-hub](extensibility-hub) | External Action button | **Start here.** Gives access to all the examples in this repository and lets you download and install them directly from Core SDP. Manage installed extensions (edit, download, replace, delete) or install new ones. |
+| [extensibility-hub](extensibility-hub) | External Action button | Gives access to all the examples in this repository and lets you download and install them directly from Core SDP. Manage installed extensions (edit, download, replace, delete) or install new ones. Start here. |
 | [external-details](external-details) | Sidebar plugin | Showcases the plugin URL parameters and events. Use it as a reference for a new plugin. |
 | [external_panel_template](external_panel_template) | Sidebar plugin | An empty plugin skeleton to start from. |
 | [external_panel_wsjf](external_panel_wsjf) | Sidebar plugin | Shows a feature's WSJF data and updates a field through the REST API. |
@@ -49,12 +49,12 @@ Each example has its own README with details on what it demonstrates, where it a
 | Folder | Content |
 |---|---|
 | `src/` | Source files |
-| `dist/` | The deployable bundles (`.zip`) and, in some examples, the action definition (`.json`). Newer examples include the action definition inside the ZIP. |
+| `dist/` | The deployable bundle (`.zip`) and, in some examples, the action definition (`.json`). Newer examples include the action definition inside the ZIP. |
 | `images/` | Screenshots used by the example's README |
 
 ## Deploy an example
 
-**Recommended:** use the [Extensibility Hub](extensibility-hub) Download tab (see the installation instructions above).
+The easiest way is the [Extensibility Hub](extensibility-hub): a space admin downloads its ZIP from `extensibility-hub/dist/`, uploads it with the upload purpose **Upload New Action**, activates it in the workspace, and then installs the other examples from its **Download** tab. To deploy an example by hand, follow these steps.
 
 **Manual deployment**
 
