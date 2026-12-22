@@ -1120,8 +1120,13 @@
     el.uploadCancel.textContent = 'Cancel';
     if (insp) {
       var msgs = [], bl = false, pi;
-      for (pi = 0; pi < insp.problems.length; pi++) { msgs.push((insp.problems[pi].level === 'error' ? 'Blocked: ' : 'Warning: ') + insp.problems[pi].msg); }
+      for (pi = 0; pi < insp.problems.length; pi++) { msgs.push((insp.problems[pi].level === 'error' ? 'Blocked: ' : insp.problems[pi].level === 'info' ? 'Note: ' : 'Warning: ') + insp.problems[pi].msg); }
       if (insp.manifest) { msgs.unshift('Manifest inside the zip: "' + insp.manifest.name + '". This code will run with the session of every user who opens the action.'); pendingUpload.manifestName = insp.manifest.name; }
+      /* the reviewed (possibly repacked) zip is the one uploaded; see HubZip.inspect layout rules */
+      if (insp.buf && insp.layout && insp.layout.repacked) {
+        pendingUpload.body = new Blob([insp.buf], { type: 'application/octet-stream' });
+        msgs.push('Size after tidying: ' + formatSize(insp.buf.byteLength) + '.');
+      }
       if (insp.blocking) { bl = true; pendingUpload.blocked = true; el.uploadConfirm.disabled = true; }
       if (msgs.length) { el.uploadModalWarn.textContent = (el.uploadModalWarn.textContent ? el.uploadModalWarn.textContent + ' ' : '') + msgs.join(' '); el.uploadModalWarn.style.display = 'block'; }
     }
@@ -1220,10 +1225,10 @@
         }
         if (/^common$/i.test(cur.name)) { throw new Error('Replacing the shared Common bundle is blocked.'); }
         okMsg = 'Bundle replaced for "' + cur.name + '".';
-        return uploadBundle(updateBundleUrl(cur.name, cur.guid), 'PUT', p.file);
+        return uploadBundle(updateBundleUrl(cur.name, cur.guid), 'PUT', p.body || p.file);
       }
       okMsg = 'Action uploaded.';
-      return uploadBundle(NEW_BUNDLE_URL, 'POST', p.file);
+      return uploadBundle(NEW_BUNDLE_URL, 'POST', p.body || p.file);
     }).then(function () {
       uploaded = true;
       notifyShell();
