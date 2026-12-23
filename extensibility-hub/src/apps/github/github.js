@@ -845,7 +845,7 @@
       }
       h += fact('Commit', pinSha) + fact('Integrity check', prep.publisher === 'ok' ? 'SHA-256 matches the checksum published in the repository' :
         'No publisher checksum. SHA-256 computed by this page: ' + (prep.sha256 || 'unavailable'));
-      for (k = 0; k < prep.problems.length; k++) { h += fact(prep.problems[k].level === 'error' ? 'Blocked' : 'Warning', prep.problems[k].msg); }
+      for (k = 0; k < prep.problems.length; k++) { h += fact(prep.problems[k].level === 'error' ? 'Blocked' : prep.problems[k].level === 'info' ? 'Note' : 'Warning', prep.problems[k].msg); }
       h += fact('Security', 'This code will run with the session of every user who opens it in this shared space.');
       el.modalFacts.innerHTML = el.modalFacts.innerHTML.replace(/<dt>Checking<\/dt><dd>[^<]*<\/dd>/, '') + h;
       var sel = scope ? scope.selection() : { ok: true };
@@ -921,12 +921,15 @@
 
   /* ---- Missing action-configuration.json: build it (at the zip ROOT) from the example's dist/<name>.json manifest ---- */
   function ensureActionConfig(item, buf) {
-    var info = HubZip.zipInfo(buf), i, hasRoot = false;
+    var info = HubZip.zipInfo(buf), hasRoot = false, loc;
     if (info.error) { throw new Error(info.error); }
-    for (i = 0; i < info.entries.length; i++) { if (info.entries[i].name === HubZip.MANIFEST) { hasRoot = true; } }
+    /* a top-level manifest always counts; a nested one only when it sits in a single wrapping folder (one folder level),
+     * otherwise the publisher's manifest is preferred, as before */
+    loc = HubZip.locateManifest(info.entries);
+    if (loc.entry && (loc.entry.name.split('/').length <= 2 || !item.manifest_path)) { hasRoot = true; }
     if (hasRoot) { return Promise.resolve(buf); }
     if (!item.manifest_path) {
-      throw new Error('this example has no action-configuration.json at the top level of its zip and publishes no manifest to build one from; it cannot be installed');
+      throw new Error('this example has no action-configuration.json in its zip and publishes no manifest to build one from; it cannot be installed');
     }
     return ghFetch(rawUrl(item.manifest_path)).then(function (r) {
       if (!r.ok) { throw new Error('manifest download failed (HTTP ' + r.status + ')'); }
@@ -982,6 +985,7 @@
       return HubZip.inspect(buf2, { mode: installed ? 'replace' : 'add', registry: regList, targetName: installed ? installed.name : '' });
     }).then(function (res) {
       out.manifest = res.manifest; out.problems = res.problems; out.blocking = res.blocking;
+      if (res.buf) { out.buf = res.buf; } /* normalised layout (wrapping folder / archive clutter); re-inspecting it is a no-op */
       return out;
     });
   }

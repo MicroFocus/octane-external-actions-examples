@@ -1,1 +1,7 @@
-{"name":"Extensibility Hub","version":"1.53.0","buildDate": "2026-12-20T00:00:00+02:00"}
+{
+  "name": "Extensibility Hub",
+  "item": "Extensibility Hub",
+  "version": "1.53.1",
+  "buildDate": "2026-12-22T10:39:46+02:00",
+  "buildNumber": 1
+}

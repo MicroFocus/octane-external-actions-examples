@@ -1,6 +1,6 @@
 ﻿# extensibility-hub
 
-The Extensibility Hub is a Core SDP extension that opens from the **API access** list and brings two tools together in one large dialog: a **Manage** tab to maintain the external actions already installed in a shared space (edit, download, replace, remove, add), and a **Download** tab to browse, review and install the examples published in the public examples repository, without downloading each ZIP by hand. Version 1.53.0.
+The Extensibility Hub is a Core SDP extension that opens from the **API access** list and brings two tools together in one large dialog: a **Manage** tab to maintain the external actions already installed in a shared space (edit, download, replace, remove, add), and a **Download** tab to browse, review and install the examples published in the public examples repository, without downloading each ZIP by hand. Version 1.53.1.
 
 <img src="images/01-open-from-api-access.png" width="760" alt="Extensibility Hub button in the API access toolbar">
 
@@ -69,8 +69,8 @@ The protected shared `common` action cannot be edited, replaced or removed here.
 **Add new action / Replace bundle workflow**
 
 1. Click **+ Add new action** (or a row's **Replace bundle** button) and choose a `.zip` file. A file that is not a `.zip` is refused.
-2. The Hub reads `action-configuration.json` at the top level of the zip and checks it before anything is uploaded. Blocking problems disable the upload button: invalid zip or ZIP64, no top-level `action-configuration.json` (a copy only inside a folder is rejected), a manifest larger than 1 MB or not valid JSON, more than one action in the manifest, a missing action name, a URL that would send the token to another host, an action name that already exists (Add), a manifest name that does not match the action being replaced (Replace). A name starting with `zz` only produces a warning. The browser must support `DecompressionStream`.
-3. A confirmation dialog shows the file name and size, the manifest name and any warnings. On Replace it states that the old files are overwritten and no backup is made. It also states that the bundle's code runs with the session of every user who opens the action.
+2. The Manage tab finds `action-configuration.json` at the zip root or at any folder depth and checks it before anything is uploaded. It uses the shallowest manifest, warning if several occur at that depth. The Hub keeps a wrapping folder when it matches the action URL, removes it when the URL expects a flatter path and the files can be moved safely, and removes archive clutter (such as `__MACOSX/` and `.DS_Store`). Blocking problems disable the upload button, including invalid zips, bundles larger than 20 MB, unsafe or duplicate file paths, missing or invalid manifests, manifests larger than 1 MB or with a UTF-8 BOM, files without extensions, more than one action in the manifest, missing action names, URLs that would send the token to another host, an action name that already exists (Add), and failed repacking. A different manifest name on Replace produces a warning (the server keeps the existing name), as does a name starting with `zz`. Reading a deflated manifest requires browser support for `DecompressionStream`.
+3. A confirmation dialog shows the file name and size, the manifest name, any warnings and layout changes, and the size after repacking when applicable. The reviewed zip is the one uploaded. On Replace it states that the old files are overwritten and no backup is made. It also states that the bundle's code runs with the session of every user who opens the action.
 4. Optionally choose **Workspaces (include)**: **All workspaces** or **Selected workspaces** (searchable checklist, or an id text box if names are unavailable; at most 100 ids). If the existing entry has an exclude list, the selector is locked and its scope is kept.
 5. Click **Upload and add** / **Replace bundle**, then accept the Terms of use dialog (**Accept and continue**, or **Cancel**). Nothing is written before you accept.
 6. After the write, the workspace scope (when chosen, or changed on Replace) is applied with a PUT of the registry and verified by reading it back. If this step fails, the bundle is already uploaded: the dialog stays open with **Retry applying scope** and a warning that the action may be visible in all workspaces.
@@ -97,8 +97,8 @@ Reads the examples from the public examples repository on GitHub, anonymously, a
 **Install / Reinstall workflow**
 
 1. Click **Install** (or **Reinstall** when already installed). The confirmation dialog opens with **Cancel** focused first, and the Hub downloads and checks the ZIP.
-2. Review the facts shown: title, entity types, views, source path and commit, size, the manifest name/title/url/entity type/views/mode, the commit SHA, and the integrity check (the SHA-256 is compared with `dist/<name>.zip.sha256` when published, and a mismatch blocks the install; otherwise the SHA-256 computed by the page is shown). Problems are listed as **Blocked** or **Warning**. A notice states that the content is unreviewed third-party content and runs with the session of every user who opens it.
-3. If the ZIP has no top-level `action-configuration.json`, the Hub builds one from the example's `dist/<name>.json` (which must describe exactly one action with a name and a url); otherwise the install is blocked.
+2. Review the facts shown: title, entity types, views, source path and commit, size, the manifest name/title/url/entity type/views/mode, the commit SHA, and the integrity check (the SHA-256 is compared with `dist/<name>.zip.sha256` when published, and a mismatch blocks the install; otherwise the SHA-256 computed by the page is shown). The check results are listed as **Blocked**, **Warning** or **Note**. A notice states that the content is unreviewed third-party content and runs with the session of every user who opens it.
+3. During Download-tab installation, the Hub uses the shallowest manifest in the ZIP directly if it is at the root or one folder deep, or if the catalog lists no published JSON for the ZIP. If that manifest is deeper and the catalog lists a published descriptor (normally `dist/<name>.json`), the Hub fetches the descriptor and adds it as a new root manifest before validation. The Hub also needs a published descriptor when the ZIP contains no manifest. When a descriptor is needed, failure to retrieve it, validate it as exactly one action with a name and a URL, or add it to the ZIP blocks installation. The Manage tab accepts manifests at any folder depth, subject to the shared validation and layout checks.
 4. Optionally choose **Workspaces (include)** (same selector as in the Manage tab; on Reinstall the current scope is kept unless you change it).
 5. Click **Install** / **Replace bundle** and accept the Terms of use. The registry is re-read just before writing; if the action was added or changed by someone else meanwhile, nothing is written.
 6. The bundle is uploaded (new action: POST; reinstall: PUT to the existing action), the scope is applied and verified, and the list is refreshed. A scope failure keeps the dialog open with **Retry applying scope**, as in the Manage tab.
@@ -114,7 +114,7 @@ Reads the examples from the public examples repository on GitHub, anonymously, a
 | Events | off |
 
 ## Type
-External Action button (opens the Hub in a large dialog; no sidebar `mode` in its action definition). Version 1.53.0.
+External Action button (opens the Hub in a large dialog; no sidebar `mode` in its action definition). Version 1.53.1.
 
 ## Install
 1. Download the Hub ZIP from [`dist/`](dist) in this repository.
@@ -164,14 +164,14 @@ The Download tab also reads, anonymously, `api.github.com` (latest commit of `ma
 
 - Requests with the session token go only to the Core SDP origin that served the page; the token is not sent to GitHub.
 - GitHub requests are anonymous (no cookies, no referrer); GitHub sees your IP address and browser. No Core SDP data is sent.
-- Downloaded content is unreviewed third-party code. The Hub checks size, zip signature, the top-level manifest and (when published) the SHA-256 checksum, but never executes it. Review before installing.
+- Downloaded content is unreviewed third-party code. The Hub checks size, zip signature, the bundle manifest and (when published) the SHA-256 checksum, but never executes it. Review before installing.
 - Uploads whose URL would send the session token to another host, or that touch the protected shared `common` action, are blocked.
 - Known limitation: **Open in new tab** puts the launch parameters, including the session token, in the first request of the new tab (server or proxy logs, history until the address is cleaned).
 - The Terms of use must be accepted before every bundle upload or install.
 
 ## Known limits
 - Installing from the **Download** tab and managing extensions require space admin permissions.
-- The **Download** tab lists every top-level folder of this repository that has a `dist/*.zip`. A ZIP must have `action-configuration.json` at its top level, or a `dist/<name>.json` that the Hub can add there. ZIPs larger than 50 MB, ZIP64 archives and unsupported compression methods are not accepted.
+- The **Download** tab lists every top-level folder of this repository that has a `dist/*.zip`. A ZIP must contain `action-configuration.json` or have a published `dist/<name>.json` that the Hub can add at the root. Bundle imports are limited to 20 MB. Reading a manifest and repacking support stored and deflated entries. Adding a root manifest to a ZIP64 archive is unsupported.
 - One action per bundle. Replacing a bundle keeps no backup of the old files, and removing an entry does not delete the uploaded files.
 - The workspace include/exclude fields are verified by reading the registry back; if the server does not keep them, the Hub reports that the scope was not applied.
 - Anonymous GitHub API calls are rate limited (60 per hour per IP address, shared by everyone behind the same network).
@@ -185,7 +185,7 @@ The Download tab also reads, anonymously, `api.github.com` (latest commit of `ma
 - **"The registry changed since you loaded it"**: click **Refresh** and repeat the change.
 - **Download tab empty or showing an error banner**: GitHub may be rate limiting you (wait, then **Refresh**), or your network or Content Security Policy blocks `api.github.com` / `raw.githubusercontent.com`. If a previous list exists it is shown as the last known list.
 - **Install buttons disabled**: the registry could not be read, so the installed state is unknown; fix the error shown and **Refresh**.
-- **Upload blocked**: read the "Blocked:" message in the dialog (for example a missing top-level `action-configuration.json`, an existing name, or a name mismatch on Replace).
+- **Upload blocked**: read the "Blocked:" message in the dialog (for example a missing `action-configuration.json`, an existing name when adding an action, or a failed repack).
 - **"Bundle uploaded, but the workspace scope was not applied"**: use **Retry applying scope**, or set Workspaces (include) with **Edit** in the Manage tab. Until then the action may be visible in all workspaces.
 - **Integrity check failed**: the ZIP does not match the checksum published in the repository; the install is blocked.
 
